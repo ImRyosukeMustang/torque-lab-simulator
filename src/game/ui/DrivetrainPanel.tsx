@@ -169,16 +169,16 @@ export function DrivetrainPanel() {
     <div className="space-y-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-semibold leading-none">Drivetrain & Track</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Gear the car, then run a standing-start test. Results feed contract grading like a dyno run.</p>
+          <h2 className="font-display text-2xl font-semibold leading-none">Gears & Track Test</h2>
+          <p className="mt-1 text-xs text-muted-foreground">Change your gears, then see how fast your car can go from a stop.</p>
         </div>
         {running ? (
           <Button variant="secondary" onClick={abort}>
-            <Square /> Abort
+          <Square /> Stop test
           </Button>
         ) : (
           <Button size="lg" onClick={runTest} className="font-display text-base tracking-wide">
-            <Flag /> Run track test
+            <Flag /> Test the car
           </Button>
         )}
       </div>
@@ -209,7 +209,7 @@ export function DrivetrainPanel() {
         </div>
       ) : (
         <div className="rounded-md border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-          {game.lastRunKey ? "The configuration has changed since the last test. Run the track test (or the dyno) to measure it." : "No measurements yet. Run the track test to time this build."}
+          {game.lastRunKey ? "You changed the car since the last test. Test it again to see the new results." : "No test yet. Test the car to see its speed."}
         </div>
       )}
 
@@ -225,7 +225,7 @@ export function DrivetrainPanel() {
             <RotateCcw /> Defaults
           </Button>
         </div>
-        {!box.adjustable && <p className="text-[11px] text-muted-foreground">The {box.name} has fixed ratios. A close-ratio manual, dual-clutch or sequential box can be re-cut.</p>}
+        {!box.adjustable && <p className="text-[11px] text-muted-foreground">The {box.name} gears cannot be changed. Try a manual, dual-clutch, or sequential gearbox to adjust them.</p>}
         <div className="space-y-2.5">
           {tune.gearRatios.map((r, i) => {
             const [lo, hi] = gearRatioLimits(box.ratios[i] ?? r);
@@ -255,7 +255,7 @@ export function DrivetrainPanel() {
             />
             <span className="text-right font-mono text-xs tabular">{tune.finalDrive.toFixed(2)}</span>
           </div>
-          {fdFixed && <p className="text-[11px] text-muted-foreground">The open differential has one ratio. A limited-slip differential offers 3.20–4.60.</p>}
+          {fdFixed && <p className="text-[11px] text-muted-foreground">The open differential has one final gear setting. A limited-slip differential lets you change it.</p>}
         </div>
       </section>
 

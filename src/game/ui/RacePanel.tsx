@@ -104,7 +104,7 @@ export function RacePanel() {
       <div>
         <h2 className="font-display text-2xl font-semibold leading-none">Drag Strip</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Heads-up races against rival ghosts. Rev into the green zone, launch on the green light, shift yourself. {wins} of {RACE_EVENTS.length} events won.
+          Race rival cars. Rev into the green zone, launch on green, and shift at the right time. {wins} of {RACE_EVENTS.length} races won.
         </p>
       </div>
       {game.tutorial !== "done" && <StreetRivalCard />}
@@ -167,14 +167,14 @@ export function RacePanel() {
             </div>
           );
         })}
-        <p className="text-[11px] text-muted-foreground">The full purse is paid on your first win. Rematches pay 10%.</p>
+        <p className="text-[11px] text-muted-foreground">Win a race to earn the full prize. Rematches earn 10%.</p>
       </section>
 
       <section className="space-y-3 rounded-md border border-border bg-card p-3">
         <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           <Gauge className="h-3.5 w-3.5" /> Free run
         </h3>
-        <p className="text-[11px] text-muted-foreground">Pick any rival by rating (1-99, from their quarter-mile time) and race at any distance. No purse, but your best times are saved.</p>
+        <p className="text-[11px] text-muted-foreground">Choose any rival and race any distance. Free runs have no prize, but your best time is saved.</p>
         <ul className="max-h-80 space-y-1 overflow-y-auto pr-1" aria-label="Choose a rival">
           {field.map((r) => {
             const rating = rivalRating(r.id);
@@ -222,11 +222,11 @@ export function RacePanel() {
       <section className="space-y-2 rounded-md border border-border bg-card p-3 text-xs">
         <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Driving</h3>
         <ul className="space-y-1 text-muted-foreground">
-          <li><span className="text-foreground">Gas:</span> hold W or ↑ (or the GAS pedal). Tap it to feather wheelspin.</li>
+          <li><span className="text-foreground">Gas:</span> hold W or ↑ (or the GAS pedal). Let go a little to reduce wheelspin.</li>
           <li><span className="text-foreground">Launch / shift up:</span> Space or →. Leaving before green is a red light.</li>
           <li><span className="text-foreground">Shift down:</span> Shift or ←.</li>
-          <li>Rev into the <span className="text-tree-green">green arc</span> before launch. Too low bogs, too high spins the tyres.</li>
-          <li>Shift when the lights flash. Early shifts drop out of the power band, late ones bounce off the limiter.</li>
+          <li>Rev into the <span className="text-tree-green">green arc</span> before launch. Too low is slow; too high spins the tires.</li>
+          <li>Shift when the lights flash. Shift too soon and you lose power; too late and you hit the rev limit.</li>
         </ul>
         <label className="flex items-center justify-between gap-2 pt-1">
           <span className="text-sm">Auto-shift assist</span>

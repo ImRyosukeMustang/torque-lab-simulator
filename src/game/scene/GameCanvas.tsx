@@ -43,10 +43,50 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
 
 /** Per-tier render budget. `reflect` is the floor reflection resolution (0 = matte floor). */
 export const QUALITY = {
-  ultra: { maxDpr: 2, shadowMap: 4096, env: 512, contact: true, post: true, ao: true, smaa: true, reflect: 1024, decorations: true },
-  high: { maxDpr: 1.75, shadowMap: 2048, env: 256, contact: true, post: true, ao: true, smaa: false, reflect: 512, decorations: true },
-  medium: { maxDpr: 1.5, shadowMap: 1024, env: 128, contact: true, post: false, ao: false, smaa: false, reflect: 0, decorations: true },
-  low: { maxDpr: 1, shadowMap: 512, env: 64, contact: false, post: false, ao: false, smaa: false, reflect: 0, decorations: false },
+  ultra: {
+    maxDpr: 2,
+    shadowMap: 4096,
+    env: 1024,
+    contact: true,
+    post: true,
+    ao: true,
+    smaa: true,
+    reflect: 1024,
+    decorations: true,
+  },
+  high: {
+    maxDpr: 1.75,
+    shadowMap: 2048,
+    env: 512,
+    contact: true,
+    post: true,
+    ao: true,
+    smaa: false,
+    reflect: 512,
+    decorations: true,
+  },
+  medium: {
+    maxDpr: 1.5,
+    shadowMap: 1024,
+    env: 128,
+    contact: true,
+    post: false,
+    ao: false,
+    smaa: false,
+    reflect: 0,
+    decorations: true,
+  },
+  low: {
+    maxDpr: 1,
+    shadowMap: 512,
+    env: 64,
+    contact: false,
+    post: false,
+    ao: false,
+    smaa: false,
+    reflect: 0,
+    decorations: false,
+  },
 };
 
 export function GameCanvas({ onSceneReady }: { onSceneReady?: () => void } = {}) {

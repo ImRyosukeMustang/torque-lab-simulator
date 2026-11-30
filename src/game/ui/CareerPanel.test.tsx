@@ -15,7 +15,7 @@ describe("Career research", () => {
   it("shows research projects and disables them until their requirements are met", () => {
     render(<CareerPanel />);
 
-    expect(screen.getByText("Engineering research")).toBeTruthy();
+    expect(screen.getByText("Unlock new parts")).toBeTruthy();
     expect(screen.getByText("Ground-Effect CFD")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Research · 5 RP" }).hasAttribute("disabled")).toBe(true);
   });
@@ -25,7 +25,7 @@ describe("Career research", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Exact pass guide" }));
 
-    expect(screen.getByText("Verified build and tune")).toBeTruthy();
+    expect(screen.getByText("One setup that works")).toBeTruthy();
     expect(screen.getByText("Cold Air Intake")).toBeTruthy();
     expect(screen.getByText("Street Cams 256°")).toBeTruthy();
     expect(screen.getByText("0.10 bar")).toBeTruthy();

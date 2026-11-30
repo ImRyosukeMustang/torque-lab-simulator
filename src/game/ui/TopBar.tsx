@@ -142,10 +142,12 @@ export function TopBar() {
 
 const QUALITY_LABEL: Record<Quality, string> = { ultra: "Ultra", high: "High", medium: "Medium", low: "Low" };
 const QUALITY_HELP: Record<Quality, string> = {
-  ultra: "4096px shadows · full AO and bloom · SMAA · polished floor reflections · up to 2× resolution.",
-  high: "2048px shadows · AO and bloom · soft floor reflections · adaptive resolution.",
-  medium: "1024px shadows and contact shadows · no post-effects · up to 1.5× resolution.",
-  low: "Shadows and post-effects off · 1× resolution · lightest GPU load.",
+  ultra:
+    "Sharpest picture, strongest shadows, smooth edges, full detail and clear floor reflections. Best on powerful computers.",
+  high:
+    "Sharper picture, soft shadows, smooth lighting and soft floor reflections. Good on most computers.",
+  medium: "Good picture with simpler lighting. A good choice if the game feels slow.",
+  low: "Basic picture with fewer effects. Pick this if the game runs slowly.",
 };
 const UNITS_LABEL: Record<Units, string> = { metric: "Metric (km/h, Nm, °C)", imperial: "US (mph, lb-ft, °F)" };
 
@@ -244,7 +246,7 @@ function SettingsMenu() {
                 </button>
               ))}
             </div>
-            <p className="text-[11px] leading-snug text-muted-foreground">{QUALITY_HELP[settings.quality]} Resolution adapts to frame rate when possible.</p>
+            <p className="text-[11px] leading-snug text-muted-foreground">{QUALITY_HELP[settings.quality]} The game can lower the picture detail to help it run smoothly.</p>
           </div>
         </PopoverContent>
       </Popover>

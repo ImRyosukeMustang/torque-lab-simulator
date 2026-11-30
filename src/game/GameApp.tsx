@@ -34,7 +34,7 @@ function StartSplash({ onStart, loading = false }: { onStart: () => void; loadin
           {loading
             ? "Loading the workshop scene…"
             : tutorial
-              ? "Build the engine. Tune it. Beat your rival on the drag strip."
+              ? "Build your car. Race your rival. Win upgrades."
               : "Welcome back to the workshop."}
         </p>
         <Button variant="race" size="lg" className="h-14 px-10 text-xl" onClick={onStart} disabled={loading} autoFocus>

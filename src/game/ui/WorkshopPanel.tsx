@@ -26,7 +26,7 @@ function ActiveContract() {
   return (
     <button onClick={() => setTab("career")} className="group w-full rounded-md border border-primary/40 bg-primary/10 p-3 text-left transition-colors hover:bg-primary/15">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Active contract · Level {next.level}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Next challenge · Level {next.level}</span>
         <ArrowRight className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-0.5" />
       </div>
       <div className="mt-1 font-display text-lg font-semibold leading-tight">{next.title}</div>
@@ -50,8 +50,8 @@ function ActiveContract() {
           <Gift className="h-3.5 w-3.5 shrink-0 text-primary" />
           <span>
             {contractsToFeature === 1
-              ? `Finish this contract for a free ${featurePart.name}.`
-              : `${contractsToFeature} contracts until your free ${featurePart.name}.`}
+              ? `Finish this challenge to get a free ${featurePart.name}.`
+              : `${contractsToFeature} more challenges until you get a free ${featurePart.name}.`}
           </span>
         </div>
       )}
@@ -89,9 +89,9 @@ export function WorkshopPanel() {
     <div className="space-y-4 p-4">
       <section className="space-y-2 rounded-xl border border-border bg-card/70 p-3">
         <div>
-          <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your build · 18 customizable systems</h2>
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your car</h2>
           <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-            Swap engines, body styles and aero; choose front-, rear- or all-wheel drive. Every fitted part changes the car or its simulated performance.
+            Pick a part to change your car. Parts can change how it looks, how it drives, or both.
           </p>
         </div>
         {groups.map(([title, slots]) => (
@@ -149,12 +149,12 @@ export function WorkshopPanel() {
                   <p className="mt-0.5 text-xs text-muted-foreground">{p.description}</p>
                   {unlock && (
                     <span className="mt-2 inline-flex rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-success">
-                      Contract unlock · {unlock.title}
+                      Unlocked by · {unlock.title}
                     </span>
                   )}
                   {researchProject && (
                     <span className="mt-2 inline-flex rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-primary">
-                      Blueprint unlocked · {researchProject.name}
+                      New part · {researchProject.name}
                     </span>
                   )}
                 </div>
@@ -186,11 +186,11 @@ export function WorkshopPanel() {
                   </>
                 ) : block === "locked" ? (
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Lock className="h-3.5 w-3.5" /> Complete Level {unlock?.level} “{unlock?.title}”
+                    <Lock className="h-3.5 w-3.5" /> Beat Level {unlock?.level}: “{unlock?.title}”
                   </span>
                 ) : block === "research" ? (
                   <Button size="sm" variant="outline" onClick={() => setTab("career")}>
-                    <Lock /> Research blueprint{researchProject ? ` · ${researchProject.cost} RP` : ""}
+                    <Lock /> Unlock part{researchProject ? ` · ${researchProject.cost} points` : ""}
                   </Button>
                 ) : (
                   <Button size="sm" variant="outline" disabled={block === "credits"} onClick={() => buy(p.id)}>

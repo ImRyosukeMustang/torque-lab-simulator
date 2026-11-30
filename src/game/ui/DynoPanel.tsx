@@ -227,11 +227,11 @@ export function DynoPanel() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl font-semibold leading-none">Dyno Lab</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Wide-open-throttle sweep, {RPM_FROM.toLocaleString("en-US")} rpm to the rev limit. Results feed directly into challenge grading.</p>
+          <p className="mt-1 text-xs text-muted-foreground">The dyno spins your engine from {RPM_FROM.toLocaleString("en-US")} rpm to the redline and shows how much power it makes.</p>
         </div>
         {running ? (
           <Button variant="secondary" onClick={stop}>
-            <Square /> Abort
+          <Square /> Stop test
           </Button>
         ) : (
           <Button size="lg" onClick={start} className="font-display text-base tracking-wide">

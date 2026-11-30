@@ -48,14 +48,14 @@ export function CareerPanel() {
   const onSubmit = (id: string) => {
     const out = submit(id);
     if (out.refused === "no-run" || out.refused === "stale-run") {
-      toast.error("Test the build first", {
-        description: "Contracts are graded on a dyno run or track test of the current build.",
+      toast.error("Test your car first", {
+        description: "Run the dyno or track test after your last change, then try again.",
       });
       return;
     }
     if (!out.evaluation) return;
     if (!out.evaluation.grade) {
-      toast.error("Requirements not met", {
+      toast.error("Not there yet", {
         description: out.evaluation.checks
           .filter((c) => !c.pass)
           .map((c) => `${c.label}: ${c.actual} (needs ${c.target})`)
@@ -86,8 +86,7 @@ export function CareerPanel() {
       <div>
         <h2 className="font-display text-2xl font-semibold leading-none">Career</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          {completed} of {CHALLENGES.length} contracts complete. Bronze meets the brief; Silver and
-          Gold reward a better result.
+          {completed} of {CHALLENGES.length} challenges complete. Bronze is a pass. Silver and Gold mean an even better build.
         </p>
         <div className="mt-2 flex gap-3 font-mono text-xs">
           {medals.map(([g, n]) => (
@@ -118,8 +117,8 @@ export function CareerPanel() {
       <section className="space-y-2 rounded-md border border-border bg-card p-3">
         <div className="flex items-baseline justify-between gap-2">
           <div>
-            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Engineering research</h3>
-            <p className="mt-1 text-[11px] text-muted-foreground">Improve contract grades to earn R&D points and develop optional part blueprints.</p>
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Unlock new parts</h3>
+            <p className="mt-1 text-[11px] text-muted-foreground">Get better challenge grades to earn points for extra parts.</p>
           </div>
           <span className="shrink-0 font-mono text-sm tabular">{game.researchPoints} RP</span>
         </div>
@@ -267,16 +266,17 @@ export function CareerPanel() {
                         {helpOpenId === ch.id && (
                           <section className="space-y-3 rounded-md border border-primary/35 bg-primary/5 p-3">
                             <div>
-                              <h3 className="font-display text-lg font-semibold">Verified build and tune</h3>
+                              <h3 className="font-display text-lg font-semibold">One setup that works</h3>
                               <p className="text-xs leading-relaxed text-muted-foreground">
-                                This exact setup passes the contract in the game's solution tests. Other builds can pass too; parts marked stock stay as they are.
+                                This setup passes the challenge. Other setups can work too. Leave parts marked
+                                stock as they are.
                               </p>
                             </div>
                             <ol className="list-inside list-decimal space-y-1 text-xs text-muted-foreground">
-                              <li>Fit the listed components in the Workshop; keep stock components unchanged.</li>
-                              <li>Set the calibration values and gear ratios below.</li>
-                              <li>Run the Dyno (or complete a track test) with this build and tune.</li>
-                              <li>Return here and submit the measured run for grading.</li>
+                              <li>Fit these parts in the Workshop. Leave stock parts as they are.</li>
+                              <li>Set the tune and gear values below.</li>
+                              <li>Test the car on the dyno or track.</li>
+                              <li>Come back here and submit your test.</li>
                             </ol>
                             <div>
                               <h4 className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Complete component list</h4>

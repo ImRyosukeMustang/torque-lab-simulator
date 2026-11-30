@@ -421,21 +421,21 @@ export function RaceScreen({ cfg }: { cfg: RaceConfig }) {
             <header className="text-center">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Before the start</p>
               <h2 className="mt-1 font-display text-3xl font-bold sm:text-5xl">Race controls</h2>
-              <p className="mt-2 text-sm text-muted-foreground">The countdown begins after you press Ready.</p>
+              <p className="mt-2 text-sm text-muted-foreground">Press Ready when you are set. Then the countdown starts.</p>
             </header>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex min-h-28 items-center gap-4 rounded-xl border border-border bg-background/60 p-4">
                 <Footprints className="h-10 w-10 shrink-0 text-primary" />
                 <div>
-                  <h3 className="font-display text-xl font-bold">GAS — press and hold</h3>
-                  <p className="text-sm text-muted-foreground">Hold the on-screen GAS pedal, or hold <kbd className="rounded border px-1.5 py-0.5 font-mono text-foreground">W</kbd> / <kbd className="rounded border px-1.5 py-0.5 font-mono text-foreground">↑</kbd>, to build revs.</p>
+                  <h3 className="font-display text-xl font-bold">Hold GAS to rev</h3>
+                  <p className="text-sm text-muted-foreground">Hold the GAS pedal or press <kbd className="rounded border px-1.5 py-0.5 font-mono text-foreground">W</kbd> / <kbd className="rounded border px-1.5 py-0.5 font-mono text-foreground">↑</kbd>.</p>
                 </div>
               </div>
               <div className="flex min-h-28 items-center gap-4 rounded-xl border border-border bg-background/60 p-4">
                 <ArrowBigUp className="h-10 w-10 shrink-0 text-primary" />
                 <div>
                   <h3 className="font-display text-xl font-bold">LAUNCH / SHIFT UP</h3>
-                  <p className="text-sm text-muted-foreground">Press on green to launch; press again to upshift. Use the on-screen button, <kbd className="rounded border px-1.5 py-0.5 font-mono text-foreground">Space</kbd> or <kbd className="rounded border px-1.5 py-0.5 font-mono text-foreground">→</kbd>.</p>
+                  <p className="text-sm text-muted-foreground">Press on green to launch. Press again to shift up. Use the button, <kbd className="rounded border px-1.5 py-0.5 font-mono text-foreground">Space</kbd> or <kbd className="rounded border px-1.5 py-0.5 font-mono text-foreground">→</kbd>.</p>
                 </div>
               </div>
               <div className="flex min-h-28 items-center gap-4 rounded-xl border border-border bg-background/60 p-4">
