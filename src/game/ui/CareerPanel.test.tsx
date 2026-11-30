@@ -17,7 +17,9 @@ describe("Career research", () => {
 
     expect(screen.getByText("Unlock new parts")).toBeTruthy();
     expect(screen.getByText("Ground-Effect CFD")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Research · 5 RP" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("button", { name: "Research · 5 RP" }).hasAttribute("disabled")).toBe(
+      true,
+    );
   });
 
   it("shows the tested contract recipe and exact tune settings", () => {
@@ -30,5 +32,13 @@ describe("Career research", () => {
     expect(screen.getByText("Street Cams 256°")).toBeTruthy();
     expect(screen.getByText("0.10 bar")).toBeTruthy();
     expect(screen.getByText("0.85 λ")).toBeTruthy();
+  });
+
+  it("offers a direct switch to Racing Career", () => {
+    render(<CareerPanel />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Racing Career/ }));
+
+    expect(useGame.getState().tab).toBe("race");
   });
 });

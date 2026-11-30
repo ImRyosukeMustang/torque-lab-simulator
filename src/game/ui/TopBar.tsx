@@ -32,11 +32,11 @@ let lastAdAt = -Infinity;
 
 const TABS: { id: Tab; label: string; icon: typeof Wrench }[] = [
   { id: "workshop", label: "Workshop", icon: Wrench },
-  { id: "race", label: "Drag Strip", icon: Flag },
+  { id: "race", label: "Racing Career", icon: Flag },
   { id: "dyno", label: "Dyno Lab", icon: Gauge },
   { id: "drivetrain", label: "Drivetrain", icon: Cog },
   { id: "paint", label: "Paint & Body", icon: Paintbrush },
-  { id: "career", label: "Career", icon: Trophy },
+  { id: "career", label: "Builder Career", icon: Trophy },
 ];
 
 export function TopBar() {
@@ -70,6 +70,7 @@ export function TopBar() {
             key={id}
             onClick={() => (locked ? toast("Beat your Street Rival first", { description: "Win the first drag race to open the full workshop." }) : setTab(id))}
             disabled={dynoRunning && id !== tab}
+            aria-label={label}
             aria-disabled={locked || undefined}
             data-sound="none"
             title={dynoRunning && id !== tab ? "Finish or abort the test run first" : locked ? `${label}: beat your Street Rival first` : label}

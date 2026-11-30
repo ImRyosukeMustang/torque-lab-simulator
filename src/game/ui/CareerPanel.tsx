@@ -1,4 +1,15 @@
-import { Check, ChevronDown, CircleHelp, Gift, Lock, Medal, X, Send, Paintbrush } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  CircleHelp,
+  Flag,
+  Gift,
+  Lock,
+  Medal,
+  X,
+  Send,
+  Paintbrush,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,7 +26,13 @@ import { configKey, researchProjectBlock } from "../sim/economy";
 import { findPart, getPart, SLOT_LABEL, SLOT_ORDER, STOCK_BUILD } from "../sim/parts";
 import { SOLUTIONS } from "../sim/challengeSolutions";
 import { RESEARCH_PROJECTS } from "../sim/research";
-import { careerFeatureRewardAtLevel, completedCareerContracts, nextCareerFeatureReward } from "../sim/careerRewards";
+import {
+  careerFeatureRewardAtLevel,
+  completedCareerContracts,
+  nextCareerFeatureReward,
+} from "../sim/careerRewards";
+import { builderCareerProgress, racingCareerProgress } from "../sim/careerProgress";
+import { RACE_EVENTS } from "../sim/race";
 import { useGame } from "../store";
 import { fmtCredits } from "./format";
 
@@ -32,6 +49,8 @@ export function CareerPanel() {
   const submit = useGame((s) => s.submit);
   const research = useGame((s) => s.research);
   const setTab = useGame((s) => s.setTab);
+  const builder = builderCareerProgress(game.progress);
+  const racing = racingCareerProgress(game.raceWins);
   const firstOpen = CHALLENGES.find((c) => !game.progress[c.id]) ?? CHALLENGES[0];
   const [openId, setOpenId] = useState(firstOpen?.id ?? "c1");
   const [openChapter, setOpenChapter] = useState<number | null>(firstOpen?.chapter ?? 1);
@@ -84,9 +103,12 @@ export function CareerPanel() {
   return (
     <div className="space-y-4 p-4">
       <div>
-        <h2 className="font-display text-2xl font-semibold leading-none">Career</h2>
+        <h2 className="font-display text-2xl font-semibold leading-none">
+          Builder / Designer Career
+        </h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          {completed} of {CHALLENGES.length} challenges complete. Bronze is a pass. Silver and Gold mean an even better build.
+          Build to a client brief, earn parts and R&amp;D, then take your best engineering to the
+          strip.
         </p>
         <div className="mt-2 flex gap-3 font-mono text-xs">
           {medals.map(([g, n]) => (
@@ -96,6 +118,40 @@ export function CareerPanel() {
           ))}
         </div>
       </div>
+      <section className="grid gap-2 sm:grid-cols-2" aria-label="Career tracks">
+        <div className="rounded-md border border-primary/45 bg-primary/10 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+              Builder Career
+            </h3>
+            <span className="font-mono text-xs">
+              {builder.completed}/{builder.total}
+            </span>
+          </div>
+          <p className="mt-1 font-display text-lg font-semibold">{builder.rank}</p>
+          <p className="text-[11px] text-muted-foreground">
+            {builder.nextRank
+              ? `${builder.nextRankAt! - builder.completed} contracts to ${builder.nextRank}`
+              : "All client contracts complete"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setTab("race")}
+          className="rounded-md border border-border bg-card p-3 text-left transition-colors hover:border-primary/40"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">Racing Career</h3>
+            <span className="font-mono text-xs">
+              {racing.completed}/{RACE_EVENTS.length}
+            </span>
+          </div>
+          <p className="mt-1 font-display text-lg font-semibold">{racing.rank}</p>
+          <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            Race rivals for prize money to fund your next build <Flag className="h-3 w-3" />
+          </p>
+        </button>
+      </section>
       {nextFeature && nextFeaturePart && (
         <section className="flex items-start gap-3 rounded-lg border border-primary/45 bg-gradient-to-r from-primary/15 via-primary/5 to-card p-3 shadow-glow">
           <Gift className="mt-0.5 h-5 w-5 shrink-0 text-primary" />

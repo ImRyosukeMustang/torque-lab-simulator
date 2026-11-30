@@ -5,6 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { configKey } from "../sim/economy";
 import { getPart } from "../sim/parts";
+import { builderCareerProgress, racingCareerProgress } from "../sim/careerProgress";
 import { isRaceUnlocked, makeRaceCar, purseFor, RACE_DISTANCE_LABEL, RACE_EVENTS, RIVALS, rivalGhost, rivalPower, rivalRating, ratingTier, type RaceDistance } from "../sim/race";
 import { useGame } from "../store";
 import { pressure } from "../units";
@@ -89,6 +90,7 @@ export function RacePanel() {
   const startRace = useGame((s) => s.startRace);
   const settings = useGame((s) => s.settings);
   const setSettings = useGame((s) => s.setSettings);
+  const setTab = useGame((s) => s.setTab);
   const key = configKey(game.build, game.tune);
   // Launch window and shift points for the current build (recomputed only when the build changes).
   const car = useMemo(() => makeRaceCar(game.build, game.tune), [key]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -98,16 +100,72 @@ export function RacePanel() {
   const [freeDist, setFreeDist] = useState<RaceDistance>("quarter");
   const powers = useMemo(() => Object.fromEntries(RIVALS.map((r) => [r.id, rivalPower(r.id)])), []);
   const wins = Object.values(game.raceWins).filter((n) => n > 0).length;
+  const racing = racingCareerProgress(game.raceWins);
+  const builder = builderCareerProgress(game.progress);
 
   return (
     <div className="space-y-4 p-4">
       <div>
-        <h2 className="font-display text-2xl font-semibold leading-none">Drag Strip</h2>
+        <h2 className="font-display text-2xl font-semibold leading-none">
+          Racing Career
+        </h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Race rival cars. Rev into the green zone, launch on green, and shift at the right time. {wins} of {RACE_EVENTS.length} races won.
+          Beat the rival ladder for prize money. Build contracts unlock parts; racing funds the
+          builds that take you farther.
         </p>
       </div>
       {game.tutorial !== "done" && <StreetRivalCard />}
+      <section className="grid gap-2 sm:grid-cols-2" aria-label="Career tracks">
+        <div className="rounded-md border border-primary/45 bg-primary/10 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+              Racing Career
+            </h3>
+            <span className="font-mono text-xs">
+              {racing.completed}/{racing.total}
+            </span>
+          </div>
+          <p className="mt-1 font-display text-lg font-semibold">{racing.rank}</p>
+          <p className="text-[11px] text-muted-foreground">
+            {racing.nextRank
+              ? `${racing.nextRankAt! - racing.completed} wins to ${racing.nextRank}`
+              : "Rival ladder complete"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setTab("career")}
+          className="rounded-md border border-border bg-card p-3 text-left transition-colors hover:border-primary/40"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">
+              Builder / Designer Career
+            </h3>
+            <span className="font-mono text-xs">
+              {builder.completed}/{builder.total}
+            </span>
+          </div>
+          <p className="mt-1 font-display text-lg font-semibold">{builder.rank}</p>
+          <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            {builder.completed
+              ? "Contracts award parts, R&D and style bonuses"
+              : "Take your first client commission"}{" "}
+            <Wrench className="h-3 w-3" />
+          </p>
+        </button>
+      </section>
+      {game.tutorial === "done" && builder.completed === 0 && (
+        <section className="rounded-md border border-primary/35 bg-primary/5 p-3">
+          <h3 className="font-display text-lg font-semibold">Your two career paths are open</h3>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Keep climbing the rival ladder, or switch to client builds for part and blueprint
+            unlocks. Your engineering and race winnings carry across both.
+          </p>
+          <Button className="mt-2 w-full" variant="outline" onClick={() => setTab("career")}>
+            <Wrench /> Start Builder Career
+          </Button>
+        </section>
+      )}
 
       <section className="grid grid-cols-3 gap-2 font-mono text-xs tabular">
         <div className="rounded-md border border-border bg-card px-3 py-2">
@@ -123,7 +181,9 @@ export function RacePanel() {
       </section>
 
       <section className="space-y-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Career ladder</h3>
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          Ranked rival ladder · {wins} of {RACE_EVENTS.length} won
+        </h3>
         {RACE_EVENTS.map((ev, i) => {
           const open = isRaceUnlocked(ev.id, game.raceWins);
           const rival = RIVALS.find((r) => r.id === ev.rival)!;
