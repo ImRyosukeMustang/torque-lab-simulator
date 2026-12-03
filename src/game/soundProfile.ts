@@ -11,100 +11,197 @@ export interface SoundProfile {
   sampleLevel: number;
   firingFrequencyFactor: number;
   engineScale: number;
-  intakeLevel: number; /** Induction honk amplitude. */
-  intakeHz: number; /** Idle induction band centre, Hz. */
-  lopeDepth: number; /** Irregular cam-speed amplitude/pitch modulation. */
-  brightness: number; /** Combustion lowpass openness. */
-  exhaustLevel: number; /** Exhaust amplitude before master volume. */
-  rasp: number; /** Firing-gated high-frequency noise and distortion drive. */
-  crackle: number; /** Header overrun crackle amount. */
+  intakeLevel: number;
+  intakeHz: number;
+  lopeDepth: number;
+  brightness: number;
+  exhaustLevel: number;
+  rasp: number;
+  crackle: number;
   turbo: boolean;
-  whistleHz: number; /** Base whistle frequency, Hz. */
+  whistleHz: number;
   whistleLevel: number;
-  flutter: number; /** Spool modulation depth. */
-  bovHz: number; /** Initial blow-off band centre, Hz. */
+  flutter: number;
+  bovHz: number;
   bovDurationS: number;
   bovLevel: number;
   turboMuffling: number;
   pipeWhoosh: number;
   injectorTick: number;
-  popSharpness: number; /** Fuel-dependent transient brightness. */
-  attack: number; /** Compression-dependent combustion sharpness. */
+  popSharpness: number;
+  attack: number;
   pistonSlap: number;
   fanLevel: number;
   fanHz: number;
-  limiterHardness: number; /** Zero soft fuel cut, one hard ignition cut. */
+  limiterHardness: number;
   transmission: TransmissionType;
   gearWhine: number;
-  gearPitchFactor: number; /** Whine Hz per crankshaft Hz. */
+  gearPitchFactor: number;
   shiftTimeS: number;
-  shiftRetained: number; /** Torque retained during shift. */
+  shiftRetained: number;
   clutchClack: number;
   diffChatter: number;
-  /** Wind roar at speed from bodywork drag and wing turbulence. */
   windNoise: number;
-  /** Tyre roar from wider, softer rubber. */
   tyreRoar: number;
 }
+
 const unit = (n: number) => Math.max(0, Math.min(1, n));
+
 export function soundProfile(build: Build): SoundProfile {
   const engine = getPart('engine', build.engine);
-  const intake = getPart('intake', build.intake), cam = getPart('camshaft', build.camshaft);
-  const turbo = getPart('turbo', build.turbo), ic = getPart('intercooler', build.intercooler);
-  const inj = getPart('injectors', build.injectors), fuel = getPart('fuel', build.fuel);
-  const exh = getPart('exhaust', build.exhaust), pistons = getPart('internals', build.internals);
-  const cooling = getPart('cooling', build.cooling), ecu = getPart('ecu', build.ecu);
-  const box = getPart('gearbox', build.gearbox), clutch = getPart('clutch', build.clutch);
-  const diff = getPart('differential', build.differential), drive = getPart('drivetrain', build.drivetrain);
-  const aero = getPart('aero', build.aero), wing = getPart('wing', build.wing), body = getPart('body', build.body);
+  const intake = getPart('intake', build.intake);
+  const cam = getPart('camshaft', build.camshaft);
+  const turbo = getPart('turbo', build.turbo);
+  const ic = getPart('intercooler', build.intercooler);
+  const inj = getPart('injectors', build.injectors);
+  const fuel = getPart('fuel', build.fuel);
+  const exh = getPart('exhaust', build.exhaust);
+  const pistons = getPart('internals', build.internals);
+  const cooling = getPart('cooling', build.cooling);
+  const ecu = getPart('ecu', build.ecu);
+  const box = getPart('gearbox', build.gearbox);
+  const clutch = getPart('clutch', build.clutch);
+  const diff = getPart('differential', build.differential);
+  const drive = getPart('drivetrain', build.drivetrain);
+  const aero = getPart('aero', build.aero);
+  const wing = getPart('wing', build.wing);
+  const body = getPart('body', build.body);
+
   const forced = turbo.maximumFlow > 0;
-  const engineSample: EngineSampleId = engine.cylinders === 6
-    ? "v6-full-throttle"
-    : engine.cylinders >= 8
+  const flow = turbo.maximumFlow;
+  const inertia = turbo.inertia;
+  const boostCap = turbo.maximumBoost;
+
+  const engineSample: EngineSampleId =
+    engine.cylinders >= 8
       ? "v-engine-collection"
-      : "inline-turbo";
+      : engine.cylinders === 6
+        ? "v6-full-throttle"
+        : "inline-turbo";
+
+  const sampleLevel = unit(
+    0.42 +
+      engine.displacementL * 0.055 +
+      (engine.cylinders >= 8 ? 0.12 : engine.cylinders === 6 ? 0.06 : 0) +
+      (forced ? 0.08 : 0),
+  );
+
+  // Accurate base RPM for the recorded sample so playbackRate matches the tach tightly
+  const sampleBaseRpm =
+    engine.cylinders >= 8 ? 5800 : engine.cylinders === 6 ? 6400 : 5600;
+
+  // Turbo character — strong audible differences between small and large turbos
+  const whistleHz = forced
+    ? 9200 / (1 + flow * 5.5) - inertia * 400
+    : 0;
+  const whistleLevel = forced
+    ? unit(0.28 + boostCap * 0.22 + flow * 0.55 - inertia * 0.08)
+    : 0;
+  const flutter = forced ? unit(0.15 + inertia * 0.55) : 0;
+  const bovHz = forced ? 7800 / (1 + flow * 6) : 0;
+  const bovDurationS = forced ? 0.09 + inertia * 0.16 + flow * 0.08 : 0;
+  const bovLevel = forced ? unit(0.35 + flow * 1.4 + inertia * 0.25) : 0;
+  const turboMuffling = forced ? unit(0.12 + inertia * 0.22 + flow * 0.15) : 0;
+  const pipeWhoosh = unit(
+    (forced ? 0.25 + flow * 0.9 : 0) +
+      ic.effectiveness * 0.12 +
+      ic.pressureDrop * 0.8,
+  );
+
+  // Exhaust character
+  const exhaustLevel = unit(0.32 + exh.flowCapacity * 1.15 + (forced ? 0.08 : 0));
+  const rasp = unit(exh.flowCapacity * 1.45 + exh.spoolAssist * 2.8);
+  const crackle = unit(exh.spoolAssist * 7.5 + (exh.flowCapacity > 0.4 ? 0.25 : 0));
+
+  // Cams
+  const lopeDepth = unit(
+    0.02 +
+      (cam.durationDeg - 228) / 55 +
+      (cam.peakRpm - 4800) / 14000,
+  );
+  const brightness = unit(0.18 + (cam.peakRpm - 4000) / 4200 + exh.flowCapacity * 0.25);
+
+  // Internals — big mechanical changes are clearly audible
+  const attack = unit((pistons.compression - 7.5) / 4.5 + (pistons.bmepLimit > 30 ? 0.15 : 0));
+  const pistonSlap = unit(pistons.frictionBar * 18 + (pistons.bmepLimit > 32 ? 0.2 : 0));
+
+  // Fuel: deliberately almost silent (realistic)
+  const popSharpness = unit(
+    0.42 +
+      (fuel.octane - 95) * 0.012 -
+      (14.7 - fuel.stoichAfr) * 0.04,
+  );
+
   return {
     engineSample,
     idleRpm: engine.idleRpm,
-    sampleBaseRpm: engine.cylinders >= 8 ? 6000 : engine.cylinders === 6 ? 6500 : 5500,
-    sampleLevel: unit(0.38 + engine.displacementL * 0.04 + (forced ? 0.12 : 0)),
+    sampleBaseRpm,
+    sampleLevel,
     firingFrequencyFactor: engine.cylinders / 4,
-    engineScale: unit(engine.displacementL / 4),
-    intakeLevel: unit(intake.flowCapacity * 1.8), intakeHz: 150 + intake.flowCapacity * 380,
-    lopeDepth: unit(0.025 + (cam.durationDeg - 228) / 80 + (cam.peakRpm - 4800) / 18000),
-    brightness: unit(0.2 + (cam.peakRpm - 4000) / 5000),
-    exhaustLevel: unit(0.34 + exh.flowCapacity), rasp: unit(exh.flowCapacity * 1.2 + exh.spoolAssist * 2),
-    crackle: unit(exh.spoolAssist * 6), turbo: forced,
-    whistleHz: forced ? 7800 / (1 + turbo.maximumFlow * 4) : 0,
-    whistleLevel: forced ? unit(0.32 + turbo.maximumBoost * 0.24 + turbo.maximumFlow * 0.4) : 0,
-    flutter: unit(turbo.inertia * 0.45),
-    bovHz: forced ? 6800 / (1 + turbo.maximumFlow * 5) : 0,
-    bovDurationS: 0.12 + turbo.inertia * 0.13, bovLevel: unit(turbo.maximumFlow * 1.6),
-    turboMuffling: forced ? unit(0.18 + turbo.inertia * 0.14) : 0,
-    pipeWhoosh: unit(ic.effectiveness * 0.15 + ic.pressureDrop + ic.sinkOffsetK * 0.002 + turbo.maximumFlow * 0.35),
-    injectorTick: unit((inj.flowCc - 200) / 1500),
-    popSharpness: unit(0.45 + (fuel.octane - 95) * 0.035 - (14.7 - fuel.stoichAfr) * 0.1),
-    attack: unit((pistons.compression - 7) / 5), pistonSlap: unit(pistons.frictionBar * 15),
-    fanLevel: unit(cooling.capacityKw / 1800), fanHz: 180 + cooling.capacityKw * 0.7 + cooling.heatSoakK * 3,
-    limiterHardness: unit(0.15 + ecu.timingRange * 0.14), transmission: box.transmission,
-    gearWhine: unit((box.transmission === 'sequential' ? 0.65 : 0.025) + (1 - drive.efficiency) + (drive.layout === 'awd' ? 0.16 : 0) + diff.lockFactor * 0.06),
-    gearPitchFactor: (box.transmission === 'sequential' ? 1.3 : 1.05) + diff.finalDrive * 0.04 + drive.frontTorqueShare * 0.08,
-    shiftTimeS: box.shiftTimeS, shiftRetained: box.torqueDuringShift,
-    clutchClack: unit(clutch.capacityNm / 1200 + (9 - clutch.weightKg) * 0.06), diffChatter: unit(diff.lockFactor * 0.8),
-    windNoise: unit(0.1 + (aero.dragAreaDelta + wing.dragAreaDelta + body.dragAreaDelta) * 4 + (aero.downforceArea + wing.downforceArea + body.downforceArea) * 0.3),
-    tyreRoar: unit(0.1 + body.gripBonus * 2.5 + body.rollingDelta * 100),
+    engineScale: unit(engine.displacementL / 3.8),
+    intakeLevel: unit(intake.flowCapacity * 1.9),
+    intakeHz: 140 + intake.flowCapacity * 420,
+    lopeDepth,
+    brightness,
+    exhaustLevel,
+    rasp,
+    crackle,
+    turbo: forced,
+    whistleHz: Math.max(1800, whistleHz),
+    whistleLevel,
+    flutter,
+    bovHz: Math.max(1600, bovHz),
+    bovDurationS,
+    bovLevel,
+    turboMuffling,
+    pipeWhoosh,
+    injectorTick: unit((inj.flowCc - 280) / 1400),
+    popSharpness,
+    attack,
+    pistonSlap,
+    fanLevel: unit(cooling.capacityKw / 1600),
+    fanHz: 170 + cooling.capacityKw * 0.65,
+    limiterHardness: unit(0.18 + ecu.timingRange * 0.16),
+    transmission: box.transmission,
+    gearWhine: unit(
+      (box.transmission === 'sequential' ? 0.72 : 0.03) +
+        (1 - drive.efficiency) * 0.8 +
+        (drive.layout === 'awd' ? 0.14 : 0) +
+        diff.lockFactor * 0.07,
+    ),
+    gearPitchFactor:
+      (box.transmission === 'sequential' ? 1.35 : 1.05) +
+      diff.finalDrive * 0.035 +
+      drive.frontTorqueShare * 0.07,
+    shiftTimeS: box.shiftTimeS,
+    shiftRetained: box.torqueDuringShift,
+    clutchClack: unit(clutch.capacityNm / 1100 + (9 - clutch.weightKg) * 0.07),
+    diffChatter: unit(diff.lockFactor * 0.85),
+    windNoise: unit(
+      0.08 +
+        (aero.dragAreaDelta + wing.dragAreaDelta + body.dragAreaDelta) * 3.8 +
+        (aero.downforceArea + wing.downforceArea + body.downforceArea) * 0.28,
+    ),
+    tyreRoar: unit(0.09 + body.gripBonus * 2.4 + body.rollingDelta * 90),
   };
 }
+
 export function describeSound(p: SoundProfile): string[] {
-  const out = [p.lopeDepth > 0.25 ? 'Lumpy cam idle' : 'Smooth idle', p.rasp > 0.5 ? 'Raspy open exhaust' : 'Muted exhaust'];
-  if (p.intakeLevel > 0.35) out.push('Induction honk');
-  if (p.turbo) out.push(`Turbo whistle (${p.whistleHz > 3800 ? 'high' : 'low'} pitch)`);
-  if (p.gearWhine > 0.5) out.push('Straight-cut gear whine');
+  const out: string[] = [];
+  out.push(p.lopeDepth > 0.28 ? 'Lumpy aggressive cam idle' : p.lopeDepth > 0.12 ? 'Mild cam lope' : 'Smooth idle');
+  out.push(p.rasp > 0.55 ? 'Loud raspy exhaust' : p.rasp > 0.3 ? 'Sport exhaust note' : 'Muted exhaust');
+  if (p.intakeLevel > 0.38) out.push('Strong induction roar');
+  if (p.turbo) {
+    if (p.whistleHz > 4500) out.push('High-pitched turbo whistle');
+    else if (p.whistleHz > 2800) out.push('Mid-pitch turbo whoosh');
+    else out.push('Deep large-turbo whoosh');
+    if (p.bovLevel > 0.5) out.push('Prominent blow-off valve');
+  }
+  if (p.pistonSlap > 0.18) out.push('Forged bottom-end tick');
+  if (p.gearWhine > 0.55) out.push('Straight-cut sequential whine');
   else if (p.gearWhine > 0.2) out.push('Transmission whine');
-  if (p.injectorTick > 0.35) out.push('Injector idle tick');
-  if (p.pistonSlap > 0.1) out.push('Forged piston tick');
-  if (p.limiterHardness > 0.7) out.push('Hard-cut limiter bangs');
-  if (p.transmission === 'dct') out.push('Dual-clutch shift brap');
-  if (p.transmission === 'automatic') out.push('Slurred automatic shifts');
+  if (p.limiterHardness > 0.65) out.push('Hard-cut limiter');
+  if (p.transmission === 'dct') out.push('Dual-clutch shift character');
+  if (p.transmission === 'automatic') out.push('Torque-converter shifts');
   return out;
 }
