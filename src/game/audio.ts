@@ -17,7 +17,7 @@ interface Voice {
 const clamp = (v: number, lo = 0, hi = 1) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo;
 const target = (p: AudioParam, v: number, at: number, tau = 0.025) => p.setTargetAtTime(v, at, tau);
 export const engineSamplePlaybackRate = (rpm: number, baseRpm: number) =>
-  clamp(rpm / Math.max(1, baseRpm), 0.12, 2.6);
+  clamp(rpm / Math.max(1, baseRpm), 0.12, 2.8);
 const firingHarmonics = [
   { order: 1, level: 0.26 },
   { order: 2, level: 0.13 },
@@ -51,8 +51,8 @@ class EngineAudio {
     const curve = new Float32Array(512), drive = 1 + opts.profile.rasp * 7 + opts.profile.attack * 2;
     for (let i = 0; i < curve.length; i++) { const x = i / 255.5 - 1; curve[i] = (1 + drive) * x / (1 + drive * Math.abs(x)); }
     shape.curve = curve; shape.connect(low).connect(engine).connect(torque);
-    const sample = gain(0), sampleFilter = filter('lowpass', 1800);
-    sampleFilter.Q.value = 0.55;
+    const sample = gain(0), sampleFilter = filter('lowpass', 2200);
+    sampleFilter.Q.value = 0.5;
     sampleFilter.connect(sample).connect(torque);
     const harmonics = firingHarmonics.map(({ order, level }, i) => {
       const g = gain(level); g.connect(shape);
@@ -69,7 +69,6 @@ class EngineAudio {
     noise.connect(fanFilter).connect(fan).connect(out); noise.start();
     noise.connect(windFilter).connect(wind).connect(out);
     noise.connect(tyreFilter).connect(tyres).connect(out);
-    // Audio-rate firing gate for rasp and injector/piston ticks, without per-frame source creation.
     const gate = gain(0); gate.connect(rasp.gain); const firing = osc('sine', (opts.profile.idleRpm / 30) * opts.profile.firingFrequencyFactor, gate);
     const whistleGain = gain(0); whistleGain.connect(torque); const whistle = osc('sine', 3000, whistleGain);
     const gearGain = gain(0); gearGain.connect(torque); const gear = osc('sine', 200, gearGain);
@@ -105,30 +104,37 @@ class EngineAudio {
     this.lastRpm = rpm; this.lastBoost = boost;
     const p = v.profile, t = v.ctx.currentTime;
     const depth = p.lopeDepth * clamp((3500 - rpm) / 2600);
-    // Incommensurate cam harmonics produce repeatable uneven cycles, never random jitter.
     const phase = t * rpm / 120 * Math.PI * 2;
     const lope = Math.sin(phase) * 0.65 + Math.sin(phase * 0.487 + 1.7) * 0.35;
     const firingHz = (rpm / 30) * p.firingFrequencyFactor;
     v.harmonics.forEach((o, i) =>
       target(o.frequency, firingHz * firingHarmonics[i]!.order * (1 + depth * lope * 0.035), t),
     );
-    const rpmSampleBlend = clamp((rpm - 700) / 2500);
-    const sampleMix = (0.3 + rpmSampleBlend * 0.7) * (0.45 + load * 0.55);
-    target(v.engine.gain, (0.28 + load * 0.36) * p.exhaustLevel * (0.75 + p.engineScale * 0.5) * (1 + depth * lope * 0.7) * (1 - sampleMix * 0.55), t);
-    target(v.sample.gain, p.sampleLevel * sampleMix * 0.42, t, 0.07);
-    target(v.sampleFilter.frequency, clamp(650 + rpm * 0.9 + load * 1800, 900, 9000), t, 0.06);
-    if (v.sampleSource) target(v.sampleSource.playbackRate, engineSamplePlaybackRate(rpm, v.sampleBaseRpm), t, 0.025);
+
+    // Stronger sample presence and faster playbackRate tracking so the recording follows the tach tightly
+    const rpmSampleBlend = clamp((rpm - 600) / 2200);
+    const sampleMix = (0.38 + rpmSampleBlend * 0.72) * (0.5 + load * 0.5);
+    target(v.engine.gain, (0.22 + load * 0.32) * p.exhaustLevel * (0.75 + p.engineScale * 0.5) * (1 + depth * lope * 0.7) * (1 - sampleMix * 0.62), t);
+    target(v.sample.gain, p.sampleLevel * sampleMix * 0.52, t, 0.05);
+    target(v.sampleFilter.frequency, clamp(700 + rpm * 1.05 + load * 2000, 900, 11000), t, 0.05);
+    // Critical: very short time constant so the sample pitch tracks the rev meter accurately
+    if (v.sampleSource) target(v.sampleSource.playbackRate, engineSamplePlaybackRate(rpm, v.sampleBaseRpm), t, 0.012);
+
     target(v.filter.frequency, (380 + rpm * (0.18 + p.brightness * 0.24) + load * 700) * (1 - p.turboMuffling), t);
     target(v.intakeFilter.frequency, p.intakeHz + rpm * 0.018, t);
-    target(v.intake.gain, p.intakeLevel * (0.012 + load * 0.13) + p.pipeWhoosh * load * 0.055, t);
-    target(v.rasp.gain, p.rasp * load * (0.035 + p.popSharpness * 0.01), t);
-    target(v.raspGate.gain, p.rasp * load * 0.025, t); target(v.firing.frequency, firingHz, t);
-    target(v.whistle.frequency, clamp(p.whistleHz * (0.65 + boost * 0.3 + rpm / 18000), 2000, 9000), t, 0.08);
-    target(v.whistleGain.gain, p.whistleLevel * boost * 0.12 * (1 + p.flutter * Math.sin(t * 39) * 0.35), t, 0.06);
+    target(v.intake.gain, p.intakeLevel * (0.012 + load * 0.13) + p.pipeWhoosh * load * 0.07, t);
+    target(v.rasp.gain, p.rasp * load * (0.04 + p.popSharpness * 0.012), t);
+    target(v.raspGate.gain, p.rasp * load * 0.028, t); target(v.firing.frequency, firingHz, t);
+
+    // Turbo whistle reacts more clearly to boost and turbo size
+    const whistleFreq = clamp(p.whistleHz * (0.55 + boost * 0.38 + rpm / 16000), 1600, 9500);
+    target(v.whistle.frequency, whistleFreq, t, 0.06);
+    target(v.whistleGain.gain, p.whistleLevel * Math.min(1.4, boost * 0.95) * 0.16 * (1 + p.flutter * Math.sin(t * 42) * 0.4), t, 0.05);
+
     target(v.gear.frequency, rpm / 60 * p.gearPitchFactor, t);
     target(v.gearGain.gain, p.gearWhine * (0.015 + load * 0.06) + p.diffChatter * load * 0.008, t);
     target(v.tickOsc.frequency, firingHz, t);
-    target(v.tick.gain, (p.injectorTick * 0.013 + p.pistonSlap * 0.018) * clamp((2400 - rpm) / 1500), t);
+    target(v.tick.gain, (p.injectorTick * 0.013 + p.pistonSlap * 0.022) * clamp((2400 - rpm) / 1500), t);
     target(v.fanFilter.frequency, p.fanHz + rpm * 0.01, t);
     target(v.fan.gain, p.fanLevel * (0.006 + load * 0.012), t);
     const speedMix = clamp(speedKmh / 320);
@@ -149,7 +155,7 @@ class EngineAudio {
     src.start(at); src.stop(at + duration + 0.04);
   }
   private bov(v: Voice, at: number): void {
-    if (v.profile.turbo && this.lastBoost > 0.3) this.burst(v, at, v.profile.bovHz, v.profile.bovDurationS, v.profile.bovLevel * 0.22);
+    if (v.profile.turbo && this.lastBoost > 0.25) this.burst(v, at, v.profile.bovHz, v.profile.bovDurationS, v.profile.bovLevel * 0.28);
   }
   limiter(durationS: number): void {
     const v = this.voice; if (!v || v.stopping) return;
