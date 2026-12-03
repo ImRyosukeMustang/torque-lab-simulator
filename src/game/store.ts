@@ -30,6 +30,7 @@ import type { RaceDistance } from "./sim/race";
 import type { Units } from "./units";
 import type { Cosmetics } from "./sim/cosmetics";
 import type { SimResult, SlotId, Tune } from "./sim/types";
+import { advanceGuide, type GuideStep } from "./sim/onboarding";
 
 export type Tab = "workshop" | "dyno" | "drivetrain" | "paint" | "race" | "career";
 /** Tabs that open after the Street Rival intro race is won. */
@@ -130,6 +131,8 @@ interface Store {
   grantCredits: (amount: number) => void;
   watchAdReward: () => void;
   skipTutorial: () => void;
+  setGuideStep: (guideStep: GuideStep) => void;
+  nextGuideStep: () => void;
 }
 
 function persist(game: GameState) {
@@ -293,5 +296,7 @@ export const useGame = create<Store>((set, get) => {
       trackTutorialAbandoned(get().game, "skipped");
       commit(finishTutorial(get().game));
     },
+    setGuideStep: (guideStep) => commit({ ...get().game, guideStep }),
+    nextGuideStep: () => commit(advanceGuide(get().game)),
   };
 });

@@ -114,7 +114,7 @@ export function RacePanel() {
           builds that take you farther.
         </p>
       </div>
-      {game.tutorial !== "done" && <StreetRivalCard />}
+      {game.tutorial !== "done" && game.guideStep === "done" && <StreetRivalCard />}
       <section className="grid gap-2 sm:grid-cols-2" aria-label="Career tracks">
         <div className="rounded-md border border-primary/45 bg-primary/10 p-3">
           <div className="flex items-center justify-between gap-2">

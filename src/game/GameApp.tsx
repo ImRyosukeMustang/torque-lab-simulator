@@ -18,6 +18,7 @@ import { RacePanel } from "./ui/RacePanel";
 import { TopBar } from "./ui/TopBar";
 import { ViewportOverlay } from "./ui/ViewportOverlay";
 import { WorkshopPanel } from "./ui/WorkshopPanel";
+import { TutorialGuide } from "./ui/TutorialGuide";
 
 const GameCanvas = lazy(() =>
   import("./scene/GameCanvas").then((module) => ({ default: module.GameCanvas })),
@@ -184,6 +185,7 @@ export function GameApp() {
             tab === "dyno" || tab === "drivetrain" ? "lg:w-[min(720px,52vw)]" : "lg:w-[420px]",
           )}
         >
+          {loaded && started && <TutorialGuide />}
           {loaded && panel}
         </aside>
         {race && <RaceScreen cfg={race} />}

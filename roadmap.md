@@ -1,5 +1,11 @@
 # AUTOMECH / Torque Lab roadmap
 
+## Latest updates and new-player guide
+- [x] Import and review the latest GitHub game changes without replacing project settings
+- [ ] Review updated save migrations and platform storage with automated checks
+- [ ] Add a saved, step-by-step new-player tutorial covering building, racing, workshop tools and saving
+- [ ] Verify the new-player flow and save/resume in the browser
+
 ## Current request (Nov 2026)
 - [x] Fix existing bugs: save validator (two-arg z.record), contract unlock order/consistency, unsolvable contracts + failing tests, default graphics tier
 - [ ] Every existing button works; sound effects on all actions

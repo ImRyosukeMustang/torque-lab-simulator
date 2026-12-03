@@ -209,7 +209,7 @@ export function WorkshopPanel() {
         )}
       </section>
 
-      {game.tutorial !== "done" ? <StreetRivalCard /> : <ActiveContract />}
+      {game.tutorial !== "done" ? (game.guideStep === "done" && <StreetRivalCard />) : <ActiveContract />}
     </div>
   );
 }

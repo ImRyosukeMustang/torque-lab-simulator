@@ -1,4 +1,4 @@
-import { Coins, Cog, RotateCcw, Gauge, Wrench, Trophy, Paintbrush, Settings2, Volume2, VolumeX, Flag, Lock, Maximize, Minimize } from "lucide-react";
+import { Coins, Cog, RotateCcw, Gauge, Wrench, Trophy, Paintbrush, Settings2, Volume2, VolumeX, Flag, Lock, Maximize, Minimize, BookOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -118,6 +118,9 @@ export function TopBar() {
         </AdButton>
         <FullscreenButton />
         <SettingsMenu />
+        <Button variant="ghost" size="icon" aria-label="Replay tutorial" title="Replay tutorial" disabled={dynoRunning || Boolean(useGame.getState().race)} onClick={() => useGame.getState().setGuideStep("welcome")}>
+          <BookOpen />
+        </Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="Reset save">

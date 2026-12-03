@@ -13,10 +13,11 @@ import {
   type CareerFeatureReward,
 } from "./careerRewards";
 import type { Build, SlotId, Tune } from "./types";
+import { GUIDE_STEPS, type GuideStep } from "./onboarding";
 
 export const STARTING_CREDITS = 3000;
 export const SELL_RATE = 0.6;
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 /** Credits paid for watching a rewarded ad. */
 export const AD_REWARD = 2500;
 
@@ -43,6 +44,7 @@ export interface GameState {
   researched: string[];
   /** New careers start with the Street Rival race; the full workshop opens after the first win. */
   tutorial: "street-rival" | "done";
+  guideStep: GuideStep;
 }
 
 export function newGame(): GameState {
@@ -63,6 +65,7 @@ export function newGame(): GameState {
     researchPoints: 0,
     researched: [],
     tutorial: "street-rival",
+    guideStep: "welcome",
   };
 }
 
@@ -281,6 +284,7 @@ const cosmeticsSchema = z.object({
 // v4 added gear ratios and final drive; older tunes get the fitted gearbox's defaults on load.
 // v6 adds researched blueprints; older contract grades are converted into research points.
 // v7 adds customizable underglow; v8 adds engine swaps; v9 adds two-contract feature rewards.
+// v10 saves the guided introduction independently of the Street Rival unlock.
 const gearFields = { gearRatios: z.array(z.number()).optional(), finalDrive: z.number().optional() };
 const tuneSchema = z.union([
   z.object({ boostTarget: z.number(), lambdaTarget: z.number(), timingOffset: z.number(), revLimit: z.number(), ...gearFields }),
@@ -290,7 +294,7 @@ const tuneSchema = z.union([
     .transform(({ afrTarget, ...t }) => ({ ...t, lambdaTarget: Math.round((afrTarget / 14.7) * 100) / 100 })),
 ]);
 const saveSchema = z.object({
-  version: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(SAVE_VERSION)]),
+  version: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(SAVE_VERSION)]),
   credits: z.number().finite().min(0),
   owned: z.array(z.string()),
   build: z.record(z.string(), z.string()),
@@ -306,6 +310,7 @@ const saveSchema = z.object({
   researchPoints: z.number().int().min(0).optional(),
   researched: z.array(z.string()).optional(),
   tutorial: z.enum(["street-rival", "done"]).optional(),
+  guideStep: z.enum(GUIDE_STEPS).optional(),
 });
 
 export function serialize(state: GameState): string {
@@ -317,7 +322,7 @@ export function deserialize(raw: string | null): GameState {
   if (!raw) return newGame();
   try {
     const parsed = saveSchema.parse(JSON.parse(raw));
-    const migratedRewards = parsed.version < SAVE_VERSION
+    const migratedRewards = parsed.version < 9
       ? earnedCareerFeatureRewards(completedCareerContracts(parsed.progress))
       : [];
     const careerRewards = Array.from(new Set([
@@ -372,6 +377,7 @@ export function deserialize(raw: string | null): GameState {
       researched: (parsed.researched ?? []).filter((id) => RESEARCH_PROJECTS.some((project) => project.id === id)),
       // Saves from before the Street Rival intro belong to players who already know the workshop.
       tutorial: parsed.tutorial ?? "done",
+      guideStep: parsed.guideStep ?? (parsed.tutorial === "street-rival" ? "welcome" : "done"),
     };
   } catch {
     return newGame();
