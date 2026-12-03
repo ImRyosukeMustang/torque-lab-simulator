@@ -176,7 +176,7 @@ export function WorkshopPanel() {
                 ) : owned ? (
                   <>
                     <Button size="sm" onClick={() => install(p.id)}>
-                      <Wrench /> Install
+                      <Wrench /> Fit on car
                     </Button>
                     {p.price > 0 && (
                       <Button size="sm" variant="ghost" onClick={() => sell(p.id)}>

@@ -90,15 +90,16 @@ export function soundProfile(build: Build): SoundProfile {
   const sampleBaseRpm =
     engine.cylinders >= 8 ? 5800 : engine.cylinders === 6 ? 6400 : 5600;
 
-  // Turbo character — strong audible differences between small and large turbos
+  // Turbo character — small turbos a little brighter, big ones deeper.
+  // Kept in a real compressor range (about 1.4–3.2 kHz), not a dog whistle.
   const whistleHz = forced
-    ? 9200 / (1 + flow * 5.5) - inertia * 400
+    ? 1500 + (0.45 - flow) * 2800 - inertia * 220
     : 0;
   const whistleLevel = forced
-    ? unit(0.28 + boostCap * 0.22 + flow * 0.55 - inertia * 0.08)
+    ? unit(0.16 + boostCap * 0.12 + flow * 0.22)
     : 0;
-  const flutter = forced ? unit(0.15 + inertia * 0.55) : 0;
-  const bovHz = forced ? 7800 / (1 + flow * 6) : 0;
+  const flutter = forced ? unit(0.08 + inertia * 0.35) : 0;
+  const bovHz = forced ? 1400 + (0.45 - flow) * 1600 : 0;
   const bovDurationS = forced ? 0.09 + inertia * 0.16 + flow * 0.08 : 0;
   const bovLevel = forced ? unit(0.35 + flow * 1.4 + inertia * 0.25) : 0;
   const turboMuffling = forced ? unit(0.12 + inertia * 0.22 + flow * 0.15) : 0;
@@ -147,10 +148,10 @@ export function soundProfile(build: Build): SoundProfile {
     rasp,
     crackle,
     turbo: forced,
-    whistleHz: Math.max(1800, whistleHz),
+    whistleHz: Math.max(900, whistleHz),
     whistleLevel,
     flutter,
-    bovHz: Math.max(1600, bovHz),
+    bovHz: Math.max(700, bovHz),
     bovDurationS,
     bovLevel,
     turboMuffling,
@@ -188,18 +189,18 @@ export function soundProfile(build: Build): SoundProfile {
 
 export function describeSound(p: SoundProfile): string[] {
   const out: string[] = [];
-  out.push(p.lopeDepth > 0.28 ? 'Lumpy aggressive cam idle' : p.lopeDepth > 0.12 ? 'Mild cam lope' : 'Smooth idle');
-  out.push(p.rasp > 0.55 ? 'Loud raspy exhaust' : p.rasp > 0.3 ? 'Sport exhaust note' : 'Muted exhaust');
-  if (p.intakeLevel > 0.38) out.push('Strong induction roar');
+  out.push(p.lopeDepth > 0.25 ? "Lumpy cam idle" : p.lopeDepth > 0.12 ? "Mild cam lope" : "Smooth idle");
+  out.push(p.rasp > 0.55 ? "Loud raspy exhaust" : p.rasp > 0.3 ? "Sport exhaust note" : "Muted exhaust");
+  if (p.intakeLevel > 0.38) out.push("Strong induction roar");
   if (p.turbo) {
-    if (p.whistleHz > 4500) out.push('High-pitched turbo whistle');
-    else if (p.whistleHz > 2800) out.push('Mid-pitch turbo whoosh');
-    else out.push('Deep large-turbo whoosh');
-    if (p.bovLevel > 0.5) out.push('Prominent blow-off valve');
+    if (p.whistleHz > 2600) out.push("Bright turbo whistle");
+    else if (p.whistleHz > 1900) out.push("Mid turbo whoosh");
+    else out.push("Deep large-turbo whoosh");
+    if (p.bovLevel > 0.5) out.push("Prominent blow-off valve");
   }
-  if (p.pistonSlap > 0.18) out.push('Forged bottom-end tick');
-  if (p.gearWhine > 0.55) out.push('Straight-cut sequential whine');
-  else if (p.gearWhine > 0.2) out.push('Transmission whine');
+  if (p.pistonSlap > 0.18) out.push("Forged bottom-end tick");
+  if (p.gearWhine > 0.55) out.push("Straight-cut gear whine");
+  else if (p.gearWhine > 0.2) out.push("Transmission whine");
   if (p.limiterHardness > 0.65) out.push('Hard-cut limiter');
   if (p.transmission === 'dct') out.push('Dual-clutch shift character');
   if (p.transmission === 'automatic') out.push('Torque-converter shifts');

@@ -35,11 +35,11 @@ function StartSplash({ onStart, loading = false }: { onStart: () => void; loadin
           {loading
             ? "Loading the workshop scene…"
             : tutorial
-              ? "Build your car. Race your rival. Win upgrades."
-              : "Welcome back to the workshop."}
+              ? "Hold the gas, launch on green, shift when it says so."
+              : "Welcome back."}
         </p>
         <Button variant="race" size="lg" className="h-14 px-10 text-xl" onClick={onStart} disabled={loading} autoFocus>
-          <Play /> {loading ? "Loading…" : tutorial ? "Start" : "Continue"}
+          <Play /> {loading ? "Loading…" : tutorial ? "Race" : "Continue"}
         </Button>
       </div>
     </div>
@@ -196,6 +196,10 @@ export function GameApp() {
           onStart={() => {
             if (started) return;
             getAudioContext();
+            const game = useGame.getState().game;
+            if (game.tutorial !== "done" && (game.raceWins["r1"] ?? 0) === 0) {
+              useGame.getState().startRace({ eventId: "r1", rivalId: "kai", distance: "quarter" });
+            }
             sessionHasStarted.current = true;
             gameHasStarted.current = true;
             sessionActiveFrom.current = document.hidden ? null : performance.now();

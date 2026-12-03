@@ -64,8 +64,8 @@ export function ViewportOverlay() {
         </div>
         {hovered && (
           <div className="rounded-md border border-primary/50 bg-background/80 px-3 py-1.5 text-xs backdrop-blur">
-            <span className="font-semibold">{SLOT_LABEL[hovered]}</span>
-            <span className="text-muted-foreground"> · click to inspect</span>
+            <span className="font-semibold">This is the {SLOT_LABEL[hovered].toLowerCase()}</span>
+            <span className="text-muted-foreground"> · click to look closer</span>
           </div>
         )}
       </div>

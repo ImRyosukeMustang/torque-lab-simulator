@@ -127,9 +127,9 @@ class EngineAudio {
     target(v.raspGate.gain, p.rasp * load * 0.028, t); target(v.firing.frequency, firingHz, t);
 
     // Turbo whistle reacts more clearly to boost and turbo size
-    const whistleFreq = clamp(p.whistleHz * (0.55 + boost * 0.38 + rpm / 16000), 1600, 9500);
-    target(v.whistle.frequency, whistleFreq, t, 0.06);
-    target(v.whistleGain.gain, p.whistleLevel * Math.min(1.4, boost * 0.95) * 0.16 * (1 + p.flutter * Math.sin(t * 42) * 0.4), t, 0.05);
+    const whistleFreq = clamp(p.whistleHz * (0.9 + boost * 0.08 + rpm / 80000), 700, 3200);
+    target(v.whistle.frequency, whistleFreq, t, 0.08);
+    target(v.whistleGain.gain, p.whistleLevel * Math.min(1.1, 0.35 + boost * 0.45) * 0.07 * (1 + p.flutter * Math.sin(t * 18) * 0.25), t, 0.08);
 
     target(v.gear.frequency, rpm / 60 * p.gearPitchFactor, t);
     target(v.gearGain.gain, p.gearWhine * (0.015 + load * 0.06) + p.diffChatter * load * 0.008, t);

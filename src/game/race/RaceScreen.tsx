@@ -7,7 +7,7 @@ import { engineAudio } from "../audio";
 import { createActiveClock, getGamePlatform } from "../platform";
 import { raceSound } from "../raceSound";
 import { sampleCurve, simulate } from "../sim/engine";
-import { getPart } from "../sim/parts";
+import { findPart, getPart } from "../sim/parts";
 import {
   ghostAt,
   isRaceUnlocked,
@@ -30,6 +30,7 @@ import {
   type ShiftQuality,
 } from "../sim/race";
 import { soundProfile } from "../soundProfile";
+import { purchaseBlock } from "../sim/economy";
 import { trackRaceFinished, trackRaceStarted } from "../telemetry";
 import { useGame, type RaceConfig } from "../store";
 import { AdButton } from "../ui/AdButton";
@@ -75,7 +76,23 @@ const GAS_KEYS = new Set(["ArrowUp", "KeyW"]);
 const UP_KEYS = new Set(["Space", "ArrowRight", "KeyE"]);
 const DOWN_KEYS = new Set(["ShiftLeft", "ShiftRight", "ArrowLeft"]);
 const OFF: TreeState = { prestage: false, stage: false, ambers: 0, green: false, red: false };
-const fmtS = (v: number | null) => (v === null ? "—" : `${v.toFixed(3)} s`);
+const NEXT_UPGRADES: { id: string; line: string }[] = [
+  { id: "turbo-t25", line: "Biggest jump you can buy right now." },
+  { id: "intake-cai", line: "Easier breathing. A little more speed." },
+  { id: "exh-catback", line: "Freer exhaust. Helps the turbo." },
+  { id: "inj-440", line: "More fuel so a turbo stays happy." },
+  { id: "cam-street", line: "Stronger mid-range for the next gear." },
+];
+
+function nextUpgrade(game: Parameters<typeof purchaseBlock>[0]) {
+  for (const pick of NEXT_UPGRADES) {
+    if (purchaseBlock(game, pick.id) === null) {
+      const part = findPart(pick.id);
+      if (part) return { ...pick, part };
+    }
+  }
+  return null;
+}
 
 function kitOf(build: Record<string, string>): Kit {
   const body = getPart("body", build["body"] ?? "body-stock");
@@ -101,12 +118,15 @@ export function RaceScreen({ cfg }: { cfg: RaceConfig }) {
   const [result, setResult] = useState<ResultInfo | null>(null);
   const [doubled, setDoubled] = useState(false);
   const [gasDown, setGasDown] = useState(false);
-  const [raceStarted, setRaceStarted] = useState(controlsHintDismissed);
-  const [showControls, setShowControls] = useState(!controlsHintDismissed);
+  const coaching = useGame.getState().game.tutorial !== "done";
+  const [raceStarted, setRaceStarted] = useState(controlsHintDismissed || coaching);
+  const [showControls, setShowControls] = useState(!controlsHintDismissed && !coaching);
   const rival = RIVALS.find((r) => r.id === cfg.rivalId)!;
   const event = cfg.eventId ? RACE_EVENTS.find((e) => e.id === cfg.eventId) ?? null : null;
   const carInfo = useRef<{ revLimit: number; shiftRpm: number[]; launchWindow: [number, number]; idealLaunchRpm: number } | null>(null);
   const [finishing, setFinishing] = useState(false);
+  const liveGame = useGame((s) => s.game);
+  const buy = useGame((s) => s.buy);
 
   useEffect(() => {
     if (!raceStarted) return;
@@ -150,8 +170,10 @@ export function RaceScreen({ cfg }: { cfg: RaceConfig }) {
     let lastSpinFeedback = -Infinity;
     let pendingResult: ResultInfo | null = null;
     let slowMotionUntil = 0;
-    let msg: Hud["message"] = { text: "Hold GAS to rev · LAUNCH on green", tone: "info", key: 0 };
+    let msg: Hud["message"] = { text: "Hold to launch", tone: "info", key: 0 };
     let msgUntil = Infinity;
+    const coach = { hold: false, gear: -1 };
+    const coachingRun = useGame.getState().game.tutorial !== "done";
     let raf = 0;
     input.current = { gas: false, up: 0, down: 0 };
     setResult(null);
@@ -224,6 +246,9 @@ export function RaceScreen({ cfg }: { cfg: RaceConfig }) {
       const dt = Math.min(0.05, (clockNow - last) / 1000);
       last = clockNow;
       const inp = input.current;
+      let frozen = false;
+      if (coach.hold && inp.up === 0) frozen = true;
+      if (coach.hold && inp.up > 0) coach.hold = false;
       // Inputs
       while (inp.up > 0) {
         inp.up--;
@@ -255,10 +280,28 @@ export function RaceScreen({ cfg }: { cfg: RaceConfig }) {
       thr += (want - thr) * Math.min(1, dt / (want > thr ? 0.12 : 0.08));
       // Physics
       if (!ended || s.finishT !== null) {
-        acc += dt * (clockNow < slowMotionUntil ? 0.2 : 1);
-        while (acc >= RACE_DT) {
-          stepCar(car, s, s.finishT !== null ? 0 : thr, dist);
-          acc -= RACE_DT;
+        if (!frozen) {
+          acc += dt * (clockNow < slowMotionUntil ? 0.2 : 1);
+          while (acc >= RACE_DT) {
+            stepCar(car, s, s.finishT !== null ? 0 : thr, dist);
+            acc -= RACE_DT;
+          }
+        }
+      }
+      if (
+        coachingRun &&
+        !coach.hold &&
+        !ended &&
+        s.launched &&
+        s.finishT === null &&
+        s.shiftLeft <= 0 &&
+        s.gear !== coach.gear
+      ) {
+        const target = car.shiftRpm[s.gear - 1];
+        if (target && s.rpm >= target - 200) {
+          coach.hold = true;
+          coach.gear = s.gear;
+          say("SHIFT NOW", "good", 8);
         }
       }
       if (!s.limiter && lastLimiter === false) {
@@ -503,6 +546,11 @@ export function RaceScreen({ cfg }: { cfg: RaceConfig }) {
           <Button variant="secondary" size="sm" className="absolute right-3 top-3 z-10" onClick={exitRace} aria-label="Quit race">
             <X /> Quit
           </Button>
+          {liveGame.tutorial !== "done" && !result && (
+            <div className="pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 rounded-md border border-primary/50 bg-background/80 px-3 py-1.5 text-center text-sm font-semibold">
+              Hold to launch · Shift when it says SHIFT NOW
+            </div>
+          )}
           {hud.message && (
             <div key={hud.message.key} className="pointer-events-none absolute left-1/2 top-[22%] -translate-x-1/2 animate-pop-in text-center">
               <span className={cn("font-display text-3xl font-bold uppercase tracking-wider drop-shadow-lg sm:text-5xl", hud.message.tone === "good" ? "text-tree-green" : hud.message.tone === "bad" ? "text-destructive" : "text-foreground")}>
@@ -607,6 +655,18 @@ export function RaceScreen({ cfg }: { cfg: RaceConfig }) {
                 })}
               </p>
             )}
+            {(() => {
+              const pick = nextUpgrade(liveGame);
+              if (!pick) return null;
+              return (
+                <div className="rounded-md border border-primary/50 bg-primary/10 p-3">
+                  <div className="text-xs font-semibold uppercase tracking-widest text-primary">Buy this next</div>
+                  <div className="mt-1 font-display text-lg font-semibold">{pick.part.name}</div>
+                  <p className="text-sm text-muted-foreground">{pick.line} · ${pick.part.price.toLocaleString("en-US")}</p>
+                  <Button className="mt-2" size="sm" onClick={() => { buy(pick.part.id); }}>Buy it</Button>
+                </div>
+              );
+            })()}
             <table className="w-full font-mono text-xs tabular">
               <thead className="text-[10px] uppercase tracking-widest text-muted-foreground">
                 <tr>

@@ -57,6 +57,14 @@ export interface Settings {
 }
 export type CameraView = "exterior" | "bay" | "dyno" | "paint" | SlotId;
 
+/** A bought part traveling from the bench onto the car. */
+export interface PartSwap {
+  slot: SlotId;
+  oldId: string;
+  newId: string;
+  started: number;
+}
+
 const SAVE_KEY = "automech.save.v1";
 const SETTINGS_KEY = "automech.settings.v1";
 // Medium by default: Chromebooks and integrated GPUs are a large share of web players.
@@ -123,6 +131,8 @@ interface Store {
   submit: (challengeId: string) => SubmitOutcome;
   /** Drag strip screen; null when not racing. */
   race: RaceConfig | null;
+  /** Live bench-to-bay install. The build updates when the new part lands. */
+  partSwap: PartSwap | null;
   startRace: (cfg: RaceConfig) => void;
   exitRace: () => void;
   /** Record a finished run; pays purses and counts as a measured run of the current build. */
@@ -187,7 +197,7 @@ export const useGame = create<Store>((set, get) => {
     resetSave: () => {
       const game = newGame();
       commit(game);
-      set({ baseline: null, lastResult: null, tab: "workshop", view: "exterior", hoodOpen: false, hoveredSlot: null, race: null, selectedSlot: "turbo" });
+      set({ baseline: null, lastResult: null, tab: "workshop", view: "exterior", hoodOpen: false, hoveredSlot: null, race: null, partSwap: null, selectedSlot: "turbo" });
     },
     setTab: (tab) => {
       if (get().dynoRunning && tab !== get().tab) return;
@@ -235,12 +245,28 @@ export const useGame = create<Store>((set, get) => {
       commit(next);
     },
     install: (id) => {
-      if (get().dynoRunning) return uiSound.deny();
-      const next = installPart(get().game, id);
+      if (get().dynoRunning || get().partSwap) return uiSound.deny();
+      const game = get().game;
       const part = findPart(id);
-      if (next === get().game || !part) return uiSound.deny();
+      if (!part || !game.owned.includes(id)) return uiSound.deny();
+      if (game.build[part.slot] === id) return uiSound.deny();
+      const next = installPart(game, id);
+      if (next === game) return uiSound.deny();
       uiSound.install(part.slot);
-      commit(next);
+      const started = performance.now();
+      set({
+        partSwap: { slot: part.slot, oldId: game.build[part.slot], newId: id, started },
+        tab: "workshop",
+        view: part.slot,
+        hoodOpen: true,
+        selectedSlot: part.slot,
+      });
+      window.setTimeout(() => {
+        const live = get();
+        if (live.partSwap?.started !== started) return;
+        commit(next);
+        set({ partSwap: null });
+      }, 2400);
     },
     updateTune: (t) => {
       if (get().dynoRunning) return;
@@ -260,6 +286,7 @@ export const useGame = create<Store>((set, get) => {
       return out;
     },
     race: null,
+    partSwap: null,
     startRace: (race) => {
       if (get().dynoRunning) return uiSound.deny();
       set({ race });

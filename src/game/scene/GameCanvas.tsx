@@ -9,6 +9,7 @@ import { Coupe } from "./Coupe";
 import { EngineBay } from "./EngineBay";
 import { SLOT_FOCUS, VIEWS } from "./layout";
 import { Workshop } from "./Workshop";
+import { PartSwap } from "./PartSwap";
 
 function CameraRig() {
   const ref = useRef<CameraControls>(null);
@@ -153,6 +154,7 @@ export function GameCanvas({ onSceneReady }: { onSceneReady?: () => void } = {})
         <Coupe>
           <EngineBay />
         </Coupe>
+        <PartSwap />
         <CameraRig />
         {q.post && (
           <EffectComposer multisampling={q.smaa ? 0 : 4} frameBufferType={THREE.HalfFloatType}>

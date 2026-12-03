@@ -6,11 +6,11 @@ import { GUIDE_STEPS, resolvedGuideStep, type GuideStep } from "../sim/onboardin
 import { useGame, type Tab } from "../store";
 
 const LESSONS: Record<Exclude<GuideStep, "done">, { title: string; text: string; detail: string; tab: Tab }> = {
-  welcome: { title: "Welcome to your workshop", text: "Build a faster car, drive it yourself, and earn credits for upgrades. We'll start by beating Kai, your 220 hp Street Rival.", detail: "You have $3,000. Buying a part puts it in your inventory; installing it changes the car. Your first turbo costs $2,400.", tab: "workshop" },
-  buy: { title: "Buy your first turbo", text: "Choose Turbo in the workshop, then buy the AT-25 for $2,400. Keep the remaining $600 for later.", detail: "Don't spend your starter fund on other parts yet. The AT-25 and starter tune can beat Kai.", tab: "workshop" },
-  install: { title: "Fit the part you bought", text: "The turbo is yours, but buying doesn't fit it. Press Install on the AT-25 to bolt it onto the engine.", detail: "The starter boost target is already ready. You don't need to buy an ECU or change the tune for this race.", tab: "workshop" },
-  controls: { title: "Learn the launch and shifts", text: "Hold W / ↑ or GAS to rev into the tachometer's green arc. Wait for the green light, then press Space / → or LAUNCH.", detail: "Keep holding gas. Press Space / → or Up when the shift lights flash; Shift / ← shifts down. Leaving before green is a foul. Q or Quit returns to the workshop.", tab: "race" },
-  race: { title: "Beat your Street Rival", text: "Race Kai over the quarter mile. A win earns a purse and opens Dyno Lab, Drivetrain and Career.", detail: "Lost? Rematch and try again. Too few revs bog the engine; too many spin the tyres. Shift near the flashing lights, not at the limiter.", tab: "race" },
+  welcome: { title: "You're racing first", text: "Tap Race and you're on the strip against Kai, an easy rival. Hints show up on the track — no homework first.", detail: "Hold gas, launch when the light goes green, and shift when the game pauses and says SHIFT NOW.", tab: "race" },
+  buy: { title: "Buy one upgrade", text: "Open the shop and buy the small turbo. It shows up on the bench — you don't bolt it on from a menu.", detail: "Leave the rest of your cash for the next race. One upgrade at a time.", tab: "workshop" },
+  install: { title: "Watch it go on the car", text: "Press Fit it. The new part lands on the bench, the old one comes out of the engine, then the new one goes in.", detail: "Point at parts in the engine bay. They light up and tell you what they are.", tab: "workshop" },
+  controls: { title: "How to drive", text: "Hold GAS to rev. Launch on the green light. Shift up when the lights flash.", detail: "Too little rev and you bog. Too much and the tyres smoke. Shift when it says so, not way after.", tab: "race" },
+  race: { title: "Beat Kai", text: "Win the quarter mile. You get paid, then we'll point at the one upgrade to buy next.", detail: "Lost? Run it again. The hint on screen tells you what to fix.", tab: "race" },
   dyno: { title: "Measure before you tune", text: "Dyno Lab measures power, torque and reliability. Start a pull, let it finish, then read the warnings and suggested fixes.", detail: "Upgraded ECU hardware unlocks calibration. After changing parts or tuning, run another test before submitting a contract.", tab: "dyno" },
   drivetrain: { title: "Make the power reach the road", text: "Drivetrain shows gear speeds and driving force. Shorter gears accelerate harder; longer gears give more speed in each gear.", detail: "Gearbox hardware decides which ratios you can adjust. Tyres, clutch, differential, drive layout and weight all influence traction and acceleration.", tab: "drivetrain" },
   paint: { title: "Make the car your own", text: "Paint & Body changes paint, finish, wheels, stripes and underglow. Body kits, wings and tyres also change the car's performance.", detail: "The wind tunnel compares drag and downforce. Extra downforce helps grip, but added drag can slow a straight-line run. Colour alone doesn't add horsepower.", tab: "paint" },
@@ -53,9 +53,9 @@ export function TutorialGuide() {
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{lesson.detail}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {step === "buy" ? (
-          <Button size="sm" disabled={blocked !== null} onClick={() => buy("turbo-t25")}><ShoppingCart /> Buy AT-25 · $2,400</Button>
+          <Button size="sm" disabled={blocked !== null} onClick={() => buy("turbo-t25")}><ShoppingCart /> Buy the small turbo · $2,400</Button>
         ) : step === "install" ? (
-          <Button size="sm" onClick={() => install("turbo-t25")}><Wrench /> Install AT-25</Button>
+          <Button size="sm" onClick={() => install("turbo-t25")}><Wrench /> Fit it on the car</Button>
         ) : step === "race" ? (
           <Button size="sm" variant="race" onClick={() => startRace({ eventId: "r1", rivalId: "kai", distance: "quarter" })}><Flag /> Race Kai</Button>
         ) : (
