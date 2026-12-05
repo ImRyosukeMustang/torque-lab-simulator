@@ -226,7 +226,7 @@ export function DynoPanel() {
     <div className="space-y-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl font-semibold leading-none">Dyno Lab</h2>
+          <h2 className="font-display text-2xl font-semibold leading-none">Power test</h2>
           <p className="mt-1 text-xs text-muted-foreground">The dyno spins your engine from {RPM_FROM.toLocaleString("en-US")} rpm to the redline and shows how much power it makes.</p>
         </div>
         {running ? (

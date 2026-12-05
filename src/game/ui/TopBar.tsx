@@ -31,12 +31,12 @@ const AD_COOLDOWN_MS = 3 * 60 * 1000;
 let lastAdAt = -Infinity;
 
 const TABS: { id: Tab; label: string; icon: typeof Wrench }[] = [
-  { id: "workshop", label: "Workshop", icon: Wrench },
-  { id: "race", label: "Racing Career", icon: Flag },
-  { id: "dyno", label: "Dyno Lab", icon: Gauge },
-  { id: "drivetrain", label: "Drivetrain", icon: Cog },
-  { id: "paint", label: "Paint & Body", icon: Paintbrush },
-  { id: "career", label: "Builder Career", icon: Trophy },
+  { id: "workshop", label: "Garage", icon: Wrench },
+  { id: "race", label: "Race", icon: Flag },
+  { id: "dyno", label: "Power test", icon: Gauge },
+  { id: "drivetrain", label: "Gears", icon: Cog },
+  { id: "paint", label: "Paint", icon: Paintbrush },
+  { id: "career", label: "Customers", icon: Trophy },
 ];
 
 export function TopBar() {

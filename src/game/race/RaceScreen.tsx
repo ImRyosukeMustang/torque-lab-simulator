@@ -76,6 +76,8 @@ const GAS_KEYS = new Set(["ArrowUp", "KeyW"]);
 const UP_KEYS = new Set(["Space", "ArrowRight", "KeyE"]);
 const DOWN_KEYS = new Set(["ShiftLeft", "ShiftRight", "ArrowLeft"]);
 const OFF: TreeState = { prestage: false, stage: false, ambers: 0, green: false, red: false };
+const fmtS = (v: number | null) => (v === null ? "—" : `${v.toFixed(3)} s`);
+
 const NEXT_UPGRADES: { id: string; line: string }[] = [
   { id: "turbo-t25", line: "Biggest jump you can buy right now." },
   { id: "intake-cai", line: "Easier breathing. A little more speed." },
@@ -724,7 +726,7 @@ export function RaceScreen({ cfg }: { cfg: RaceConfig }) {
             )}
             {event && result.won && result.firstWin && event.id === "r1" && (
               <p className="rounded-md border border-tree-green/40 bg-tree-green/10 p-2.5 text-center text-sm">
-                <Trophy className="mr-1 inline h-4 w-4 text-tree-green" /> Full workshop unlocked: Dyno Lab, Drivetrain and 50 Career contracts.
+                <Trophy className="mr-1 inline h-4 w-4 text-tree-green" /> Garage fully open: power test, gears, and customer jobs.
               </p>
             )}
             <div className="flex flex-wrap gap-2">
