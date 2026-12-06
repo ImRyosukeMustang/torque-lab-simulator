@@ -89,7 +89,7 @@ export function CareerPanel() {
       out.researchPoints > 0 ? `Earned ${out.researchPoints} R&D ${out.researchPoints === 1 ? "point" : "points"}.` : "",
       out.styleBonus > 0 ? `Style brief matched: +${fmtCredits(out.styleBonus)}.` : "",
       out.featureReward
-        ? `New career feature: ${findPart(out.featureReward.partId)?.name ?? out.featureReward.partId} is now yours for free. Install it in the Workshop.`
+        ? `You got ${findPart(out.featureReward.partId)?.name ?? out.featureReward.partId} for free. Put it on the car in the garage.`
         : "",
       out.featureRewardCredits > 0
         ? `Your milestone part was already owned, so you received ${fmtCredits(out.featureRewardCredits)} instead.`
@@ -104,7 +104,7 @@ export function CareerPanel() {
     <div className="space-y-4 p-4">
       <div>
         <h2 className="font-display text-2xl font-semibold leading-none">
-          Builder / Designer Career
+          Build cars for people
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
           Build to a client brief, earn parts and R&amp;D, then take your best engineering to the
@@ -130,9 +130,9 @@ export function CareerPanel() {
           </div>
           <p className="mt-1 font-display text-lg font-semibold">{builder.rank}</p>
           <p className="text-[11px] text-muted-foreground">
-            {builder.nextRank
-              ? `${builder.nextRankAt! - builder.completed} contracts to ${builder.nextRank}`
-              : "All client contracts complete"}
+              {builder.nextRank
+              ? `${builder.nextRankAt! - builder.completed} jobs until ${builder.nextRank}`
+              : "Every customer job is done"}
           </p>
         </div>
         <button
@@ -148,7 +148,7 @@ export function CareerPanel() {
           </div>
           <p className="mt-1 font-display text-lg font-semibold">{racing.rank}</p>
           <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-            Race rivals for prize money to fund your next build <Flag className="h-3 w-3" />
+            Race other drivers for prize money, then spend it on parts <Flag className="h-3 w-3" />
           </p>
         </button>
       </section>
@@ -157,15 +157,15 @@ export function CareerPanel() {
           <Gift className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <div>
             <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
-              Next free garage feature · contract {nextFeature.contractLevel}
+              Next free part · job {nextFeature.contractLevel}
             </h3>
             <p className="mt-0.5 text-sm font-semibold">
               {contractsToFeature === 1
-                ? `Finish your next contract to earn ${nextFeaturePart.name}.`
-                : `Finish ${contractsToFeature} more contracts to earn ${nextFeaturePart.name}.`}
+                ? `Finish the next job to get ${nextFeaturePart.name} for free.`
+                : `Finish ${contractsToFeature} more jobs to get ${nextFeaturePart.name} for free.`}
             </p>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
-              A permanent {SLOT_LABEL[nextFeaturePart.slot]} part, free to install on your car.
+              A {SLOT_LABEL[nextFeaturePart.slot]} you can put on your car for free.
             </p>
           </div>
         </section>
@@ -174,7 +174,7 @@ export function CareerPanel() {
         <div className="flex items-baseline justify-between gap-2">
           <div>
             <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Unlock new parts</h3>
-            <p className="mt-1 text-[11px] text-muted-foreground">Get better challenge grades to earn points for extra parts.</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">Better grades on jobs earn points. Spend the points to unlock extra parts.</p>
           </div>
           <span className="shrink-0 font-mono text-sm tabular">{game.researchPoints} RP</span>
         </div>
@@ -306,8 +306,8 @@ export function CareerPanel() {
                           <div className="flex items-start gap-2 rounded-md border border-primary/40 bg-primary/10 p-2.5">
                             <Gift className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                             <p className="text-xs">
-                              <span className="font-semibold text-primary">Complete this contract to earn a free part: </span>
-                              {featurePart.name}. Install it from the Workshop after grading.
+                              <span className="font-semibold text-primary">Finish this job to get a free part: </span>
+                              {featurePart.name}. Put it on the car in the garage after you hand the job in.
                             </p>
                           </div>
                         )}
@@ -324,18 +324,18 @@ export function CareerPanel() {
                             <div>
                               <h3 className="font-display text-lg font-semibold">One setup that works</h3>
                               <p className="text-xs leading-relaxed text-muted-foreground">
-                                This setup passes the challenge. Other setups can work too. Leave parts marked
+                                This setup passes the job. Other setups can work too. Leave parts marked
                                 stock as they are.
                               </p>
                             </div>
                             <ol className="list-inside list-decimal space-y-1 text-xs text-muted-foreground">
-                              <li>Fit these parts in the Workshop. Leave stock parts as they are.</li>
-                              <li>Set the tune and gear values below.</li>
-                              <li>Test the car on the dyno or track.</li>
-                              <li>Come back here and submit your test.</li>
+                              <li>Put these parts on in the garage. Leave the stock ones alone.</li>
+                              <li>Set the tune and the gears to the numbers below.</li>
+                              <li>Run a power test, or take it to the track.</li>
+                              <li>Come back here and hand the job in.</li>
                             </ol>
                             <div>
-                              <h4 className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Complete component list</h4>
+                              <h4 className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Every part</h4>
                               <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
                                 {SLOT_ORDER.map((slot) => {
                                   const partId = solution.build[slot] ?? STOCK_BUILD[slot];

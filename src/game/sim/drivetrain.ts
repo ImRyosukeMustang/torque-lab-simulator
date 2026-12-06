@@ -302,9 +302,9 @@ export function simulateVehicle(build: Build, tune: Tune, curve: CurvePoint[]): 
       code: "CLUTCH_SLIP",
       severity: over > 0.1 ? "critical" : "warning",
       slot: "clutch",
-      message: `The clutch slips: the engine makes ${Math.round(peakTq)} Nm but the ${clutch.name} holds ${clutch.capacityNm} Nm.`,
-      cause: "Clamp force times friction sets how much torque the plate can carry. Beyond that it slides, so power turns into heat instead of reaching the wheels, and the facing glazes and burns.",
-      fixes: ["Fit a stronger clutch (Stage 2 or twin-plate).", "Or lower peak torque with less boost.", "A dual-clutch or automatic gearbox brings its own clutches."],
+      message: `The clutch slips. The engine twists ${Math.round(peakTq)} Nm, but the ${clutch.name} only holds ${clutch.capacityNm} Nm.`,
+      cause: "If the engine twists harder than the clutch can grip, the clutch slides. Power turns into heat instead of reaching the tyres, and the clutch burns.",
+      fixes: ["Fit a stronger clutch.", "Or make a bit less twist with less boost.", "An automatic or dual-clutch box brings its own clutches."],
     });
   }
   if (peakTq > box.maxTorqueNm) {
@@ -314,9 +314,9 @@ export function simulateVehicle(build: Build, tune: Tune, curve: CurvePoint[]): 
       code: "GEARBOX_TORQUE",
       severity: over > 0.1 ? "critical" : "warning",
       slot: "gearbox",
-      message: `Engine torque (${Math.round(peakTq)} Nm) exceeds the ${box.name}'s ${box.maxTorqueNm} Nm rating.`,
-      cause: "Gear teeth and shafts are sized for a torque load. Above it, tooth root stress and synchro wear rise sharply, so failures come long before the end of an endurance programme.",
-      fixes: ["Fit a gearbox with a higher torque rating (dual-clutch, automatic or sequential).", "Or reduce boost at peak torque."],
+      message: `The engine twists ${Math.round(peakTq)} Nm. The ${box.name} is only built for ${box.maxTorqueNm} Nm.`,
+      cause: "Gear teeth are only so strong. Past that they wear out fast, long before a long race is over.",
+      fixes: ["Fit a gearbox that can hold more twist.", "Or turn the boost down where the twist is highest."],
     });
   }
   if (box.integratedClutch && build.clutch !== "clutch-oem") {
@@ -324,22 +324,22 @@ export function simulateVehicle(build: Build, tune: Tune, curve: CurvePoint[]): 
       code: "CLUTCH_UNUSED",
       severity: "info",
       slot: "clutch",
-      message: "The aftermarket clutch is not used.",
-      cause: `The ${box.name} has its own ${box.transmission === "automatic" ? "torque converter" : "wet clutches"}, so the separate clutch is bypassed.`,
-      fixes: ["Sell it to recover budget."],
+      message: "That extra clutch is not being used.",
+      cause: `The ${box.name} already has its own ${box.transmission === "automatic" ? "fluid coupling" : "clutches"}, so the separate clutch sits there doing nothing.`,
+      fixes: ["Sell it and get some money back."],
     });
   }
   if (tractionTo > 30 / 3.6) {
     const fixes: string[] = [];
-    if (diff.lockFactor < 0.6) fixes.push(diff.lockFactor === 0 ? "A limited-slip differential stops the unloaded wheel spinning away the torque." : "A clutch-pack LSD locks the axle harder.");
-    if (layout.layout !== "awd") fixes.push("All-wheel drive spreads the force across four tyres.");
-    fixes.push("A taller first gear or final drive lowers wheel torque at launch.");
+    if (diff.lockFactor < 0.6) fixes.push(diff.lockFactor === 0 ? "A locking diff stops the light tyre from spinning all the twist away." : "A stronger locking diff holds the wheels together harder.");
+    if (layout.layout !== "awd") fixes.push("All-wheel drive shares the push across four tyres.");
+    fixes.push("A taller first gear makes less twist at the wheels off the line.");
     diagnostics.push({
       code: "WHEELSPIN",
       severity: tractionTo > 100 / 3.6 ? "warning" : "info",
       slot: layout.layout === "awd" ? "differential" : "drivetrain",
-      message: `The tyres are traction-limited up to ${kmh(tractionTo)}: the engine can deliver more force than the ${layout.layout.toUpperCase()} layout can put down.`,
-      cause: `${layout.layout === "fwd" ? "Under acceleration weight moves off the front driven tyres" : layout.layout === "rwd" ? "Only the rear tyres push, even with weight transfer onto them" : "Even with four driven tyres"} the grip available is lower than the wheel force in the low gears${diff.lockFactor === 0 ? ", and the open differential lets the lighter-loaded wheel spin" : ""}.`,
+      message: `The tyres spin up to ${kmh(tractionTo)}. The engine can push harder than these wheels can use.`,
+      cause: `${layout.layout === "fwd" ? "When you accelerate, weight leaves the front tyres" : layout.layout === "rwd" ? "Only the back tyres push, even though weight moves onto them" : "Even with four tyres pushing"} there is not enough grip in the low gears${diff.lockFactor === 0 ? ", and an open diff lets the light tyre spin" : ""}.`,
       fixes,
     });
   }
@@ -348,9 +348,9 @@ export function simulateVehicle(build: Build, tune: Tune, curve: CurvePoint[]): 
       code: "TORQUE_STEER",
       severity: "warning",
       slot: "drivetrain",
-      message: `${Math.round(peakTq)} Nm through the front wheels causes torque steer.`,
-      cause: "Unequal-length driveshafts and steering geometry turn drive force into a pull at the steering wheel under hard acceleration.",
-      fixes: [diff.lockFactor === 0 ? "A helical LSD calms the front axle." : "Keep peak torque under about 330 Nm, or switch layout."],
+      message: `${Math.round(peakTq)} Nm through the front wheels tugs the steering wheel.`,
+      cause: "The two front driveshafts are not the same length, so hard acceleration pulls the steering to one side.",
+      fixes: [diff.lockFactor === 0 ? "A smooth locking diff calms the front wheels." : "Keep the twist under about 330 Nm, or drive the back wheels instead."],
     });
     hit += 2;
   }
@@ -360,18 +360,18 @@ export function simulateVehicle(build: Build, tune: Tune, curve: CurvePoint[]): 
       code: "GEARING_SHORT",
       severity: "info",
       slot: box.adjustable ? "gearbox" : "differential",
-      message: `Top gear runs out of revs at ${topGearInfo.maxKmh} km/h before drag stops the car.`,
-      cause: "The engine hits the rev limiter while it still has power to accelerate.",
-      fixes: ["A taller (lower) final drive or top-gear ratio raises top speed.", "A higher rev limit also helps if the valvetrain allows."],
+      message: `Top gear hits the rev limit at ${topGearInfo.maxKmh} km/h while the car could still go faster.`,
+      cause: "The engine runs out of revs before the wind stops the car.",
+      fixes: ["A taller top gear or final gear raises top speed.", "A higher rev limit also helps, if the valve springs can take it."],
     });
   } else if (topGear < n) {
     diagnostics.push({
       code: "GEARING_TALL",
       severity: "info",
       slot: box.adjustable ? "gearbox" : "differential",
-      message: `Top speed is reached in gear ${topGear}: gear ${n} is too tall to pull against drag.`,
-      cause: "In the overdrive ratio the engine falls below its power band, so it makes less power at the wheels than one gear lower.",
-      fixes: ["A shorter final drive or top-gear ratio uses the power band at top speed."],
+      message: `Top speed happens in gear ${topGear}. Gear ${n} is too tall to pull against the wind.`,
+      cause: "In that tall gear the engine is spinning too slow to make its best power.",
+      fixes: ["A shorter final gear or top gear keeps the engine in its happy speed at top speed."],
     });
   }
   const worstDrop = gears.slice(1).reduce((w, g) => (g.rpmAfterShift && g.rpmAfterShift < w.rpm ? { rpm: g.rpmAfterShift, gear: g.gear } : w), { rpm: Infinity, gear: 0 });
@@ -380,9 +380,9 @@ export function simulateVehicle(build: Build, tune: Tune, curve: CurvePoint[]): 
       code: "GEAR_GAP",
       severity: "info",
       slot: "gearbox",
-      message: `Shifting into gear ${worstDrop.gear} drops the engine to ${worstDrop.rpm} rpm, far below peak power (${peakPowerRpm} rpm).`,
-      cause: "A large ratio step leaves the engine off its power band after the shift.",
-      fixes: [box.adjustable ? "Close the gap: lower the previous gear or raise this one." : "A close-ratio gearbox keeps the engine in its power band."],
+      message: `Shifting into gear ${worstDrop.gear} drops the engine to ${worstDrop.rpm} rpm. Its best power is at ${peakPowerRpm} rpm.`,
+      cause: "A big gap between gears dumps the engine out of its happy speed.",
+      fixes: [box.adjustable ? "Bring the gears closer together." : "A close-ratio gearbox keeps the engine in its happy speed."],
     });
   }
 

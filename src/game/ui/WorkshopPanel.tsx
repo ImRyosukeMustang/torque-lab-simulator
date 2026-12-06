@@ -26,7 +26,7 @@ function ActiveContract() {
   return (
     <button onClick={() => setTab("career")} className="group w-full rounded-md border border-primary/40 bg-primary/10 p-3 text-left transition-colors hover:bg-primary/15">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Next challenge · Level {next.level}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Next job · Level {next.level}</span>
         <ArrowRight className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-0.5" />
       </div>
       <div className="mt-1 font-display text-lg font-semibold leading-tight">{next.title}</div>
@@ -50,8 +50,8 @@ function ActiveContract() {
           <Gift className="h-3.5 w-3.5 shrink-0 text-primary" />
           <span>
             {contractsToFeature === 1
-              ? `Finish this challenge to get a free ${featurePart.name}.`
-              : `${contractsToFeature} more challenges until you get a free ${featurePart.name}.`}
+              ? `Finish this job to get a free ${featurePart.name}.`
+              : `${contractsToFeature} more jobs until you get a free ${featurePart.name}.`}
           </span>
         </div>
       )}
@@ -74,8 +74,8 @@ export function WorkshopPanel() {
   const units = useGame((s) => s.settings.units);
   const groups = [
     ["Engine", ENGINE_SLOTS],
-    ["Drivetrain", DRIVETRAIN_SLOTS],
-    ["Body & aero", BODY_SLOTS],
+    ["Gears and tyres", DRIVETRAIN_SLOTS],
+    ["Look", BODY_SLOTS],
   ] as const;
 
   useEffect(() => {

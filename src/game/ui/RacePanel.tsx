@@ -25,20 +25,20 @@ export function StreetRivalCard() {
   const steps = [
     {
       done: turbo,
-      label: "Install the AT-25 turbo",
-      detail: "Open Turbo parts, buy the $2,400 AT-25, then fit it to the car.",
+      label: "Put the small turbo on",
+      detail: "Open Turbo, buy the small one, then fit it on the car.",
       action: !turbo ? <Button size="sm" variant="outline" onClick={() => selectSlot("turbo")}><Wrench /> Turbo parts</Button> : null,
     },
     {
       done: boostSet,
       label: `Check the boost target (${pressure(game.tune.boostTarget, units)})`,
-      detail: "The starter tune is race-ready at 0.4 bar or more; save ECU upgrades for later.",
-      action: turbo && !boostSet ? <Button size="sm" variant="outline" onClick={() => selectSlot("ecu")}>ECU</Button> : null,
+      detail: "About 0.4 bar of boost is enough to start. You can buy a better computer later.",
+      action: turbo && !boostSet ? <Button size="sm" variant="outline" onClick={() => selectSlot("ecu")}>Computer</Button> : null,
     },
     {
       done: false,
       label: "Beat Kai over the quarter mile",
-      detail: "Use the launch lights and shift through the gears to earn your first win.",
+      detail: "Go on the green light and shift when it says so. That first win pays you.",
       action: <Button size="sm" variant="race" onClick={() => startRace({ eventId: "r1", rivalId: "kai", distance: "quarter" })}><Flag /> Race</Button>,
     },
   ];
@@ -110,8 +110,7 @@ export function RacePanel() {
           Racing Career
         </h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Beat the rival ladder for prize money. Build contracts unlock parts; racing funds the
-          builds that take you farther.
+          Beat other drivers for prize money. Customer jobs unlock parts. Racing pays for them.
         </p>
       </div>
       {game.tutorial !== "done" && game.guideStep === "done" && <StreetRivalCard />}
@@ -129,7 +128,7 @@ export function RacePanel() {
           <p className="text-[11px] text-muted-foreground">
             {racing.nextRank
               ? `${racing.nextRankAt! - racing.completed} wins to ${racing.nextRank}`
-              : "Rival ladder complete"}
+              : "You beat every rival"}
           </p>
         </div>
         <button
@@ -139,7 +138,7 @@ export function RacePanel() {
         >
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">
-              Builder / Designer Career
+              Build for people
             </h3>
             <span className="font-mono text-xs">
               {builder.completed}/{builder.total}
@@ -148,21 +147,20 @@ export function RacePanel() {
           <p className="mt-1 font-display text-lg font-semibold">{builder.rank}</p>
           <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
             {builder.completed
-              ? "Contracts award parts, R&D and style bonuses"
-              : "Take your first client commission"}{" "}
+              ? "Jobs pay you with parts and research points"
+              : "Try your first customer job"}{" "}
             <Wrench className="h-3 w-3" />
           </p>
         </button>
       </section>
       {game.tutorial === "done" && builder.completed === 0 && (
         <section className="rounded-md border border-primary/35 bg-primary/5 p-3">
-          <h3 className="font-display text-lg font-semibold">Your two career paths are open</h3>
+          <h3 className="font-display text-lg font-semibold">You can race or build</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            Keep climbing the rival ladder, or switch to client builds for part and blueprint
-            unlocks. Your engineering and race winnings carry across both.
+            Keep racing harder drivers, or switch to customer jobs to unlock new parts. Your money and your car stay with you either way.
           </p>
           <Button className="mt-2 w-full" variant="outline" onClick={() => setTab("career")}>
-            <Wrench /> Start Builder Career
+            <Wrench /> Build for people
           </Button>
         </section>
       )}

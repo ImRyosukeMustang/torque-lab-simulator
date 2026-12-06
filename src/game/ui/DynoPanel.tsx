@@ -246,17 +246,17 @@ export function DynoPanel() {
             <Readout label="RPM" value={Math.round(cur.rpm).toLocaleString("en-US")} unit="" />
             <Readout label="Power" value={cur.powerHp.toFixed(0)} unit="hp" />
             <Readout label="Torque" value={cur.torqueNm.toFixed(0)} unit="Nm" />
-            <Readout label="Boost" value={cur.boostBar.toFixed(2)} unit="bar" sub={cur.compressorEff > 0 ? `compressor η ${Math.round(cur.compressorEff * 100)}%` : undefined} />
-            <Readout label="Lambda" value={cur.lambda.toFixed(2)} unit="λ" sub={`${cur.afr.toFixed(1)}:1 AFR`} tone={cur.lambda > LIMITS.lambdaLeanBoost && cur.boostBar > 0.2 ? "crit" : undefined} />
-            <Readout label="EGT" value={cur.egtC.toFixed(0)} unit="°C" tone={cur.egtC > LIMITS.egtCriticalC ? "crit" : cur.egtC > LIMITS.egtSafeC ? "warn" : undefined} />
+            <Readout label="Boost" value={cur.boostBar.toFixed(2)} unit="bar" sub={cur.compressorEff > 0 ? `turbo working at ${Math.round(cur.compressorEff * 100)}%` : undefined} />
+            <Readout label="Fuel mix" value={cur.lambda.toFixed(2)} unit="λ" sub={`${cur.afr.toFixed(1)} parts air per 1 fuel`} tone={cur.lambda > LIMITS.lambdaLeanBoost && cur.boostBar > 0.2 ? "crit" : undefined} />
+            <Readout label="Exhaust heat" value={cur.egtC.toFixed(0)} unit="°C" tone={cur.egtC > LIMITS.egtCriticalC ? "crit" : cur.egtC > LIMITS.egtSafeC ? "warn" : undefined} />
           </>
         ) : shown ? (
           <>
-            <Readout label="Peak power" value={shown.peakPowerHp.toFixed(0)} unit={`hp @${shown.peakPowerRpm}`} sub={`≈ ${shown.wheelPowerHp.toFixed(0)} whp at the rollers`} />
+            <Readout label="Peak power" value={shown.peakPowerHp.toFixed(0)} unit={`hp @${shown.peakPowerRpm}`} sub={`about ${shown.wheelPowerHp.toFixed(0)} hp at the wheels`} />
             <Readout label="Peak torque" value={shown.peakTorqueNm.toFixed(0)} unit={`Nm @${shown.peakTorqueRpm}`} />
             <Readout label="Peak boost" value={shown.peakBoostBar.toFixed(2)} unit="bar" />
-            <Readout label="Lambda range" value={shown.minLambda === shown.maxLambda ? shown.minLambda.toFixed(2) : `${shown.minLambda.toFixed(2)}–${shown.maxLambda.toFixed(2)}`} unit="λ" tone={shown.maxLambda > LIMITS.lambdaLeanBoost && shown.peakBoostBar > 0.2 ? "crit" : undefined} />
-            <Readout label="Peak EGT" value={`${shown.peakEgtC}`} unit="°C" tone={shown.peakEgtC > LIMITS.egtCriticalC ? "crit" : shown.peakEgtC > LIMITS.egtSafeC ? "warn" : undefined} />
+            <Readout label="Fuel mix" value={shown.minLambda === shown.maxLambda ? shown.minLambda.toFixed(2) : `${shown.minLambda.toFixed(2)}–${shown.maxLambda.toFixed(2)}`} unit="λ" tone={shown.maxLambda > LIMITS.lambdaLeanBoost && shown.peakBoostBar > 0.2 ? "crit" : undefined} />
+            <Readout label="Hottest exhaust" value={`${shown.peakEgtC}`} unit="°C" tone={shown.peakEgtC > LIMITS.egtCriticalC ? "crit" : shown.peakEgtC > LIMITS.egtSafeC ? "warn" : undefined} />
             <Readout label="Reliability" value={shown.reliability.toFixed(0)} unit="%" tone={shown.reliability < 60 ? "crit" : shown.reliability < 85 ? "warn" : undefined} />
           </>
         ) : (
@@ -294,8 +294,8 @@ export function DynoPanel() {
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <MiniChart rows={rows} dataKey="boost" color="var(--chart-3)" domain={[0, "auto"]} unit="" maxRpm={maxRpm} label="Boost · bar" />
-        <MiniChart rows={rows} dataKey="lambda" color="var(--chart-5)" domain={[0.7, 1.05]} unit="" limit={LIMITS.lambdaLeanBoost} maxRpm={maxRpm} label="Lambda · λ" />
-        <MiniChart rows={rows} dataKey="egt" color="var(--chart-4)" domain={[500, 1050]} unit="" limit={LIMITS.egtSafeC} maxRpm={maxRpm} label="EGT · °C" />
+        <MiniChart rows={rows} dataKey="lambda" color="var(--chart-5)" domain={[0.7, 1.05]} unit="" limit={LIMITS.lambdaLeanBoost} maxRpm={maxRpm} label="Fuel mix" />
+        <MiniChart rows={rows} dataKey="egt" color="var(--chart-4)" domain={[500, 1050]} unit="" limit={LIMITS.egtSafeC} maxRpm={maxRpm} label="Exhaust heat · °C" />
       </div>
 
       {shown && !running && (
@@ -366,7 +366,7 @@ export function DynoPanel() {
 
       <Collapsible defaultOpen>
         <CollapsibleTrigger className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-left text-sm font-semibold hover:bg-muted">
-          <SlidersHorizontal className="h-4 w-4 text-primary" /> ECU calibration
+          <SlidersHorizontal className="h-4 w-4 text-primary" /> Extra settings
         </CollapsibleTrigger>
         <CollapsibleContent className="rounded-b-md border border-t-0 border-border bg-card p-3">
           <TunePanel disabled={running} />

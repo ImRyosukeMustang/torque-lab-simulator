@@ -190,6 +190,8 @@ export function soundProfile(build: Build): SoundProfile {
 export function describeSound(p: SoundProfile): string[] {
   const out: string[] = [];
   out.push(p.lopeDepth > 0.25 ? "Lumpy cam idle" : p.lopeDepth > 0.12 ? "Mild cam lope" : "Smooth idle");
+  if (p.lopeDepth > 0.25) out.push("It shakes a little when sitting still");
+  else if (p.lopeDepth > 0.12) out.push("A small shake at idle");
   out.push(p.rasp > 0.55 ? "Loud raspy exhaust" : p.rasp > 0.3 ? "Sport exhaust note" : "Muted exhaust");
   if (p.intakeLevel > 0.38) out.push("Strong induction roar");
   if (p.turbo) {
@@ -199,8 +201,8 @@ export function describeSound(p: SoundProfile): string[] {
     if (p.bovLevel > 0.5) out.push("Prominent blow-off valve");
   }
   if (p.pistonSlap > 0.18) out.push("Forged bottom-end tick");
-  if (p.gearWhine > 0.55) out.push("Straight-cut gear whine");
-  else if (p.gearWhine > 0.2) out.push("Transmission whine");
+  if (p.gearWhine > 0.55) out.push("Straight-cut gear whine", "The race gears sing");
+  else if (p.gearWhine > 0.2) out.push("Transmission whine", "You can hear the gears");
   if (p.limiterHardness > 0.65) out.push('Hard-cut limiter');
   if (p.transmission === 'dct') out.push('Dual-clutch shift character');
   if (p.transmission === 'automatic') out.push('Torque-converter shifts');

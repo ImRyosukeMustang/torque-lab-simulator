@@ -56,11 +56,11 @@ export interface Challenge {
 
 /** Contract chapters, in career order. */
 export const CHAPTERS: { id: number; title: string; blurb: string }[] = [
-  { id: 1, title: "Street engineering", blurb: "Airflow, cams, compression and a first taste of boost on a small budget." },
-  { id: 2, title: "Forced induction", blurb: "Turbo sizing, charge cooling, fuels and cylinder pressure." },
-  { id: 3, title: "Drivetrain engineering", blurb: "Gearing, clutches, differentials and putting the power down." },
-  { id: 4, title: "Client commissions", blurb: "Specialist briefs where one wrong system sinks the whole build." },
-  { id: 5, title: "Championship", blurb: "Every system at its limit. Budgets are tight and margins are thin." },
+  { id: 1, title: "Street jobs", blurb: "Help the car breathe, pick cams, and try a little boost. The budget is small." },
+  { id: 2, title: "Add a turbo", blurb: "Pick a turbo, cool the air, choose fuel, and don't break the pistons." },
+  { id: 3, title: "Get it to the tyres", blurb: "Gears, clutches, and diffs. Power only counts if the tyres can use it." },
+  { id: 4, title: "Tricky customers", blurb: "Odd requests. One wrong part can sink the whole car." },
+  { id: 5, title: "Championship", blurb: "Everything is near its limit. Money is tight. Don't break it." },
 ];
 
 /** Career order. Levels are the position in this list, so contracts can be inserted without renumbering. */
@@ -136,24 +136,24 @@ export function evaluateChallenge(ch: Challenge, build: Build, result: SimResult
     checks.push({ label: "Peak power", target: `≥ ${c.minPeakHp} hp`, actual: `${result.peakPowerHp} hp`, pass: result.peakPowerHp >= c.minPeakHp });
   }
   if (c.maxPeakHp !== undefined) {
-    checks.push({ label: "Power cap", target: `≤ ${c.maxPeakHp} hp`, actual: `${result.peakPowerHp} hp`, pass: result.peakPowerHp <= c.maxPeakHp });
+    checks.push({ label: "Power limit", target: `≤ ${c.maxPeakHp} hp`, actual: `${result.peakPowerHp} hp`, pass: result.peakPowerHp <= c.maxPeakHp });
   }
   if (c.minWheelHp !== undefined) {
-    checks.push({ label: "Wheel power", target: `≥ ${c.minWheelHp} whp`, actual: `${Math.round(result.wheelPowerHp)} whp`, pass: result.wheelPowerHp >= c.minWheelHp });
+    checks.push({ label: "Power at the wheels", target: `≥ ${c.minWheelHp} whp`, actual: `${Math.round(result.wheelPowerHp)} whp`, pass: result.wheelPowerHp >= c.minWheelHp });
   }
   if (c.minTorqueAt) {
     const tq = sampleCurve(result.curve, c.minTorqueAt.rpm).torqueNm;
-    checks.push({ label: `Torque @ ${c.minTorqueAt.rpm} rpm`, target: `≥ ${c.minTorqueAt.nm} Nm`, actual: `${Math.round(tq)} Nm`, pass: tq >= c.minTorqueAt.nm });
+    checks.push({ label: `Pull @ ${c.minTorqueAt.rpm} rpm`, target: `≥ ${c.minTorqueAt.nm} Nm`, actual: `${Math.round(tq)} Nm`, pass: tq >= c.minTorqueAt.nm });
   }
   if (c.maxEgtC !== undefined) {
-    checks.push({ label: "Peak EGT", target: `≤ ${c.maxEgtC}°C`, actual: `${result.peakEgtC}°C`, pass: result.peakEgtC <= c.maxEgtC });
+    checks.push({ label: "Hottest exhaust", target: `≤ ${c.maxEgtC}°C`, actual: `${result.peakEgtC}°C`, pass: result.peakEgtC <= c.maxEgtC });
   }
   if (c.aspiration) {
     const turbo = getPart("turbo", build.turbo).maximumFlow > 0;
     checks.push({
       label: "Aspiration",
-      target: c.aspiration === "na" ? "NA only" : "Turbo",
-      actual: turbo ? "Turbo" : "NA",
+      target: c.aspiration === "na" ? "No turbo" : "Needs a turbo",
+      actual: turbo ? "Has a turbo" : "No turbo",
       pass: c.aspiration === "turbo" ? turbo : !turbo,
     });
   }
@@ -205,11 +205,11 @@ export function describeRequirements(ch: Challenge): { label: string; target: st
     { label: "Reliability", target: `≥ ${c.minReliability}%` },
   ];
   if (c.minPeakHp !== undefined) out.push({ label: "Peak power", target: `≥ ${c.minPeakHp} hp` });
-  if (c.maxPeakHp !== undefined) out.push({ label: "Power cap", target: `≤ ${c.maxPeakHp} hp` });
-  if (c.minWheelHp !== undefined) out.push({ label: "Wheel power", target: `≥ ${c.minWheelHp} whp` });
-  if (c.minTorqueAt) out.push({ label: `Torque @ ${c.minTorqueAt.rpm} rpm`, target: `≥ ${c.minTorqueAt.nm} Nm` });
-  if (c.maxEgtC !== undefined) out.push({ label: "Peak EGT", target: `≤ ${c.maxEgtC}°C` });
-  if (c.aspiration) out.push({ label: "Aspiration", target: c.aspiration === "na" ? "NA only" : "Turbo" });
+  if (c.maxPeakHp !== undefined) out.push({ label: "Power limit", target: `≤ ${c.maxPeakHp} hp` });
+  if (c.minWheelHp !== undefined) out.push({ label: "Power at the wheels", target: `≥ ${c.minWheelHp} whp` });
+  if (c.minTorqueAt) out.push({ label: `Pull @ ${c.minTorqueAt.rpm} rpm`, target: `≥ ${c.minTorqueAt.nm} Nm` });
+  if (c.maxEgtC !== undefined) out.push({ label: "Hottest exhaust", target: `≤ ${c.maxEgtC}°C` });
+  if (c.aspiration) out.push({ label: "Aspiration", target: c.aspiration === "na" ? "No turbo" : "Needs a turbo" });
   for (const id of c.requireParts ?? []) out.push({ label: "Required part", target: findPart(id)?.name ?? id });
   if (c.maxZeroTo100S !== undefined) out.push({ label: "0-100 km/h", target: `≤ ${c.maxZeroTo100S.toFixed(1)} s` });
   if (c.maxQuarterMileS !== undefined) out.push({ label: "Quarter mile", target: `≤ ${c.maxQuarterMileS.toFixed(1)} s` });

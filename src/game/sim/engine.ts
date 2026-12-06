@@ -307,18 +307,18 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "BMEP_OVER",
       severity: "critical",
       slot: "internals",
-      message: `Cylinder pressure reaches ${round(peakBmep)} bar BMEP at ${at(pBmep.rpm)}, beyond the ${bmepLimit} bar the ${internals.name} survive.`,
-      cause: `BMEP is the average pressure pushing each piston down. ${hasTurbo ? `${round(pBmep.boostBar, 2)} bar of boost packs` : "This much airflow packs"} enough air and fuel into each cycle that the pistons and rods are loaded past their fatigue limit.`,
-      fixes: [hasTurbo ? "Lower the boost target until peak BMEP sits below the limit." : "Reduce ignition advance.", "Fit forged pistons or forged pistons with H-beam rods: they raise the BMEP limit."],
+      message: `The pistons are being pushed too hard: ${round(peakBmep)} bar at ${at(pBmep.rpm)}. These pistons only survive ${bmepLimit} bar.`,
+      cause: `That number is how hard each bang pushes the piston down. ${hasTurbo ? `${round(pBmep.boostBar, 2)} bar of boost stuffs` : "This much air stuffs"} so much air and fuel into each bang that the pistons and rods can bend.`,
+      fixes: [hasTurbo ? "Turn the boost down until the push sits under the limit." : "Use less spark advance.", "Fit tougher pistons. They can take a harder push."],
     });
   } else if (peakBmep > bmepWarn) {
     diagnostics.push({
       code: "BMEP_HIGH",
       severity: "warning",
       slot: "internals",
-      message: `BMEP ${round(peakBmep)} bar at ${at(pBmep.rpm)} is within 3 bar of the pistons' and rods' limit (${bmepLimit} bar).`,
-      cause: "Near the limit the rods and ring lands wear faster; long endurance runs cost reliability.",
-      fixes: ["Trim boost slightly at peak torque.", "Stronger internals give more headroom."],
+      message: `The pistons are close to their limit: ${round(peakBmep)} bar at ${at(pBmep.rpm)}. They can take ${bmepLimit} bar.`,
+      cause: "This close to the limit, long races wear the rods out faster.",
+      fixes: ["Turn the boost down a little where the pull is strongest.", "Tougher pistons give you more room."],
     });
   }
 
@@ -332,17 +332,17 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "EGT_HIGH",
       severity: peakEgt > LIMITS.egtCriticalC ? "critical" : "warning",
       slot: "exhaust",
-      message: `Exhaust gas temperature peaks at ${Math.round(peakEgt)}°C at ${at(pEgt.rpm)} (safe limit ${LIMITS.egtSafeC}°C).`,
+      message: `The exhaust is too hot: ${Math.round(peakEgt)}°C at ${at(pEgt.rpm)}. Safe is under ${LIMITS.egtSafeC}°C.`,
       cause: [
-        `Heat in the exhaust rises with cylinder load (${round(pEgt.bmepBar)} bar BMEP here)`,
-        lean ? `, and a lean mixture (λ ${pEgt.lambda.toFixed(2)}) burns hotter with less spare fuel to absorb heat` : "",
-        retarded ? `, while retarded ignition (${tune.timingOffset}°) leaves combustion still burning as the exhaust valve opens` : "",
+        `Hotter bangs make a hotter exhaust (${round(pEgt.bmepBar)} bar of push here)`,
+        lean ? `, and a thin fuel mix (λ ${pEgt.lambda.toFixed(2)}) burns hotter because there is less spare fuel to cool it` : "",
+        retarded ? `, and late spark (${tune.timingOffset}°) means the fire is still burning when the exhaust valve opens` : "",
         ".",
       ].join(""),
       fixes: [
-        lean ? "Richen the lambda target (lower value): extra fuel cools the burn." : "Richen the mixture a little.",
-        ecu.timingRange > 0 ? "Add ignition advance if knock margin allows: an earlier burn sends less heat down the exhaust." : "A tunable ECU lets you correct mixture and ignition.",
-        fuelP.egtOffsetC > -20 ? "E85 or race fuel burn cooler." : "Reduce boost.",
+        lean ? "Add more fuel (a lower mix number). Extra fuel cools the fire." : "Add a little more fuel.",
+        ecu.timingRange > 0 ? "Spark a bit earlier if the engine is not knocking. An earlier fire sends less heat out the exhaust." : "A better car computer lets you fix the fuel and the spark.",
+        fuelP.egtOffsetC > -20 ? "E85 or race fuel burn cooler." : "Turn the boost down.",
       ],
     });
   }
@@ -351,24 +351,24 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
   if (minKnock < 0.08) {
     const p = pKnock;
     const drivers: string[] = [];
-    if (p.boostBar > 0.6) drivers.push(`${round(p.boostBar, 2)} bar of manifold pressure`);
-    if (p.chargeTempC > 50) drivers.push(`a hot ${Math.round(p.chargeTempC)}°C intake charge`);
-    if (tune.timingOffset > 2) drivers.push(`+${tune.timingOffset}° of extra ignition advance`);
-    if (p.lambda > 0.86) drivers.push(`a lean λ ${p.lambda.toFixed(2)} mixture`);
-    if (internals.compression > 10) drivers.push(`${internals.compression}:1 compression`);
-    if (fuelP.octane < 98) drivers.push(`${fuelP.octane} RON fuel`);
+    if (p.boostBar > 0.6) drivers.push(`${round(p.boostBar, 2)} bar of boost`);
+    if (p.chargeTempC > 50) drivers.push(`hot air going in (${Math.round(p.chargeTempC)}°C)`);
+    if (tune.timingOffset > 2) drivers.push(`spark ${tune.timingOffset}° early`);
+    if (p.lambda > 0.86) drivers.push(`a thin fuel mix (λ ${p.lambda.toFixed(2)})`);
+    if (internals.compression > 10) drivers.push(`a hard squeeze (${internals.compression}:1)`);
+    if (fuelP.octane < 98) drivers.push(`${fuelP.octane} octane fuel`);
     const fixes: string[] = [];
-    if (tune.timingOffset > 0) fixes.push("Pull ignition advance back toward 0°.");
-    if (p.chargeTempC > 50) fixes.push(ic.effectiveness === 0 ? "Fit an intercooler to cool the compressed air." : "A more effective intercooler lowers charge temperature.");
-    if (p.lambda > 0.82) fixes.push("Richen the lambda target: fuel evaporation cools the charge.");
-    if (fuelP.octane < 102) fixes.push("Higher-octane fuel (98, race fuel or E85) resists detonation.");
-    if (hasTurbo) fixes.push("Lower the boost target.");
+    if (tune.timingOffset > 0) fixes.push("Move the spark back toward 0°.");
+    if (p.chargeTempC > 50) fixes.push(ic.effectiveness === 0 ? "Add an air cooler so the boosted air is not so hot." : "A better air cooler makes the air colder.");
+    if (p.lambda > 0.82) fixes.push("Add more fuel. Fuel evaporating cools the air.");
+    if (fuelP.octane < 102) fixes.push("Stronger fuel (98, race gas, or E85) knocks less.");
+    if (hasTurbo) fixes.push("Turn the boost down.");
     diagnostics.push({
       code: minKnock < 0 ? "KNOCK" : "KNOCK_MARGIN",
       severity: minKnock < 0 ? "critical" : "warning",
       slot: "ecu",
-      message: minKnock < 0 ? `Detonation detected at ${at(p.rpm)}.` : `Knock margin is thin at ${at(p.rpm)}: small changes in conditions could cause detonation.`,
-      cause: `The end-gas ignites on its own before the flame reaches it when pressure and temperature get too high. Main contributors: ${drivers.length ? drivers.join(", ") : "the combination of load and advance"}.${minKnock < 0 ? " The ECU pulls timing, so power and efficiency fall while EGT rises." : ""}`,
+      message: minKnock < 0 ? `The fuel is popping by itself at ${at(p.rpm)}. That is knock, and it can break the engine.` : `Knock is close at ${at(p.rpm)}. A small change could make the fuel pop too early.`,
+      cause: `Knock is the fuel exploding before the flame gets there, because it got too hot and too squeezed. Main reasons: ${drivers.length ? drivers.join(", ") : "the mix of load and spark"}.${minKnock < 0 ? " The computer pulls the spark back, so you lose power and the exhaust gets hotter." : ""}`,
       fixes,
     });
     if (minKnock < 0) hit(Math.min(50, 10 + 150 * -minKnock));
@@ -384,13 +384,13 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "LEAN",
       severity: pLean.lambda > leanLimit + 0.05 ? "critical" : "warning",
       slot: injLimited ? "injectors" : "ecu",
-      message: `Mixture goes lean under load: λ ${pLean.lambda.toFixed(2)} (${round(pLean.afr)}:1 on ${fuelP.name}) at ${at(pLean.rpm)}. Target ${boosted ? "≤ 0.88 under boost" : "≤ 0.94"}.`,
+      message: `Not enough fuel for the air: λ ${pLean.lambda.toFixed(2)} (${round(pLean.afr)}:1 on ${fuelP.name}) at ${at(pLean.rpm)}. Aim for ${boosted ? "0.88 or richer with a turbo" : "0.94 or richer"}.`,
       cause: injLimited
-        ? `The injectors are flat out (${Math.round(MAX_DUTY * 100)}% duty) and still deliver only ${round(pLean.fuelFlowGs)} g/s for ${round(pLean.airFlowKgS * 1000, 0)} g/s of air.`
-        : `The lambda target (${tune.lambdaTarget.toFixed(2)}) is set leaner than this load can tolerate.`,
+        ? `The squirters are already spraying as hard as they can and still only give ${round(pLean.fuelFlowGs)} g of fuel each second for ${round(pLean.airFlowKgS * 1000, 0)} g of air.`
+        : `You asked for a thin mix (λ ${tune.lambdaTarget.toFixed(2)}), and this much load is too hot for that.`,
       fixes: injLimited
-        ? ["Fit larger injectors: required flow rises with airflow and with low-stoich fuels like E85.", "Or reduce boost until the injectors keep up."]
-        : ["Lower the lambda target (richer) for full-load cells."],
+        ? ["Fit bigger fuel squirters. E85 needs even more fuel than normal gas.", "Or turn the boost down until the squirters can keep up."]
+        : ["Add more fuel for full-power running (a lower mix number)."],
     });
   }
 
@@ -401,9 +401,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "RICH",
       severity: "info",
       slot: "ecu",
-      message: `Running very rich (λ ${richest.toFixed(2)}).`,
-      cause: "Past about λ 0.75 the extra fuel cannot find oxygen to burn: it only cools, wastes fuel and dilutes cylinder-wall oil.",
-      fixes: ["Lean the target toward λ 0.78–0.82 if knock and EGT allow: you may gain power."],
+      message: `Way too much fuel (λ ${richest.toFixed(2)}).`,
+      cause: "Past about λ 0.75 the extra fuel has no air left to burn. It only cools things, wastes fuel, and washes oil off the cylinder walls.",
+      fixes: ["Use a little less fuel, around λ 0.78–0.82, if the engine is not knocking and the exhaust is not too hot. You may even gain power."],
     });
   }
 
@@ -415,9 +415,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "INJ_DUTY",
       severity: maxDuty >= MAX_DUTY ? "critical" : "warning",
       slot: "injectors",
-      message: `Injectors reach ${Math.round(maxDuty * 100)}% duty cycle at ${at(pDuty.rpm)}: they are out of capacity.`,
-      cause: `At ${round(pDuty.airFlowKgS * 1000, 0)} g/s of air and λ ${tune.lambdaTarget.toFixed(2)}, ${fuelP.name} needs ${round((pDuty.airFlowKgS / (tune.lambdaTarget * fuelP.stoichAfr)) * 1000)} g/s of fuel. The ${inj.flowCc} cc injectors cannot open long enough between cycles.`,
-      fixes: [`Fit injectors of at least ${Math.ceil(needCc / 10) * 10} cc/min to keep duty near 80%.`],
+      message: `The fuel squirters are working at ${Math.round(maxDuty * 100)}% at ${at(pDuty.rpm)}. They are almost out of fuel.`,
+      cause: `At ${round(pDuty.airFlowKgS * 1000, 0)} g of air each second and a mix of λ ${tune.lambdaTarget.toFixed(2)}, ${fuelP.name} needs ${round((pDuty.airFlowKgS / (tune.lambdaTarget * fuelP.stoichAfr)) * 1000)} g of fuel each second. The ${inj.flowCc} cc squirters cannot stay open long enough.`,
+      fixes: [`Fit squirters of at least ${Math.ceil(needCc / 10) * 10} cc/min so they are only working about 80% of the time.`],
     });
   }
 
@@ -430,9 +430,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
         code: "OVERBOOST",
         severity: "critical",
         slot: "turbo",
-        message: `Boost target ${tune.boostTarget} bar exceeds the ${turbo.name}'s safe maximum of ${turbo.maximumBoost} bar.`,
-        cause: "To make that pressure the wheel must spin past its rated shaft speed; bearings and the compressor wheel are overstressed.",
-        fixes: [`Set boost at or below ${turbo.maximumBoost} bar.`, "Step up to a larger turbo frame for more boost."],
+        message: `You asked for ${tune.boostTarget} bar, but the ${turbo.name} is only safe up to ${turbo.maximumBoost} bar.`,
+        cause: "To make that much boost the turbo has to spin too fast. The bearings and the wheel can break.",
+        fixes: [`Set boost to ${turbo.maximumBoost} bar or less.`, "Buy a bigger turbo if you want more boost."],
       });
     }
     if (sFlow.turboFlowRatio > 0.97) {
@@ -442,9 +442,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
         code: "CHOKE",
         severity: "warning",
         slot: "turbo",
-        message: `Compressor is at its choke limit at ${at(p.rpm)}: efficiency falls to ${Math.round(p.compressorEff * 100)}%, boost tapers and outlet air reaches ${Math.round(sFlow.compressorOutC)}°C.`,
-        cause: `The engine asks for ${round(p.airFlowKgS * 1000, 0)} g/s but the ${turbo.name} wheel chokes near ${round(turbo.maximumFlow * 1000, 0)} g/s.${intake.flowCapacity < 0.3 ? " The intake restriction lowers inlet pressure and makes it worse." : ""}`,
-        fixes: ["A larger compressor moves the operating point back into its efficiency island.", "Lowering the rev limit avoids the choked region."],
+        message: `The turbo can't swallow any more air at ${at(p.rpm)}. It is only ${Math.round(p.compressorEff * 100)}% efficient, boost falls off, and the air comes out at ${Math.round(sFlow.compressorOutC)}°C.`,
+        cause: `The engine wants ${round(p.airFlowKgS * 1000, 0)} g of air each second, but this turbo tops out near ${round(turbo.maximumFlow * 1000, 0)} g.${intake.flowCapacity < 0.3 ? " A tight intake makes it worse." : ""}`,
+        fixes: ["A bigger turbo can move that much air.", "A lower rev limit stays out of the choked part."],
       });
     }
     if (sSurge.surgeRatio < 1 && sSurge.point.boostBar > 0.3) {
@@ -453,9 +453,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
         code: "SURGE",
         severity: "warning",
         slot: "turbo",
-        message: `Compressor surge at ${at(sSurge.point.rpm)}: pressure ratio ${sSurge.point.pressureRatio.toFixed(2)} with too little airflow.`,
-        cause: "On the left of the compressor map air stalls and flows backwards through the wheel, causing pressure pulsations and thrust-bearing wear. Big turbos on small engines at low RPM are prone to it.",
-        fixes: ["Ramp boost in later (lower the target) or choose a smaller or twin-scroll turbo.", "A freer exhaust or tubular manifold helps the engine move more air at low RPM."],
+        message: `The turbo is surging at ${at(sSurge.point.rpm)}: lots of pressure, not enough air moving.`,
+        cause: "The air stalls and flows backwards through the turbo. That shakes it and wears the bearings. Big turbos on small engines do this at low revs.",
+        fixes: ["Use less boost, or a smaller turbo.", "A freer exhaust helps the engine move more air when it is still slow."],
       });
     }
     if (pCharge.chargeTempC > LIMITS.chargeTempC) {
@@ -465,12 +465,12 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
         code: "CHARGE_HOT",
         severity: p.chargeTempC > 100 ? "critical" : "warning",
         slot: "intercooler",
-        message: `Intake charge reaches ${Math.round(p.chargeTempC)}°C at ${at(p.rpm)}.`,
+        message: `The air going into the engine is ${Math.round(p.chargeTempC)}°C at ${at(p.rpm)}. That is too hot.`,
         cause:
           ic.effectiveness === 0
-            ? `Compressing air to ${p.pressureRatio.toFixed(2)}:1 at ${Math.round(p.compressorEff * 100)}% efficiency heats it; without an intercooler it reaches the cylinders hot, which costs density and knock margin.`
-            : `At ${round(p.airFlowKgS * 1000, 0)} g/s the ${ic.name} only achieves ${Math.round(p.icEffectiveness * 100)}% effectiveness (rated ${Math.round(ic.effectiveness * 100)}% at 250 g/s): there is not enough core to reject the compressor's heat.`,
-        fixes: ic.effectiveness === 0 ? ["Fit an intercooler."] : ["Fit a larger or water-to-air intercooler.", "A compressor running nearer its efficiency island makes less heat."],
+            ? `Squeezing air heats it up. With no air cooler, that hot air goes straight into the engine. Hot air is thinner, and the fuel knocks sooner.`
+            : `At ${round(p.airFlowKgS * 1000, 0)} g of air each second, the ${ic.name} only cools ${Math.round(p.icEffectiveness * 100)}% of the heat (it is rated ${Math.round(ic.effectiveness * 100)}% at a lower flow). The core is too small.`,
+        fixes: ic.effectiveness === 0 ? ["Fit an air cooler."] : ["Fit a bigger air cooler.", "A turbo that is happier at this airflow makes less heat."],
       });
     }
     const pDrop = maxBy(states, (s) => s.icDropBar);
@@ -479,9 +479,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
         code: "IC_DROP",
         severity: "info",
         slot: "intercooler",
-        message: `The intercooler costs ${round(pDrop.icDropBar, 2)} bar of pressure at ${at(pDrop.point.rpm)}.`,
-        cause: "Pressure drop rises with the square of flow. The turbo has to compress harder to hold manifold boost, adding heat and pushing it toward choke.",
-        fixes: ["A larger core flows the same air with less drop."],
+        message: `The air cooler steals ${round(pDrop.icDropBar, 2)} bar of boost at ${at(pDrop.point.rpm)}.`,
+        cause: "The more air you push through a small cooler, the more pressure you lose. The turbo has to work harder, which makes the air hotter.",
+        fixes: ["A bigger cooler lets the same air through with less loss."],
       });
     }
   }
@@ -493,9 +493,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "VALVE_FLOAT",
       severity: "critical",
       slot: "camshaft",
-      message: `Rev limit ${tune.revLimit} rpm exceeds the valvetrain limit (${cam.valvetrainLimit} rpm).`,
-      cause: "Above this speed the valve springs cannot close the valves fast enough to follow the cam: valves float and can hit the pistons.",
-      fixes: [`Lower the rev limit to ${cam.valvetrainLimit} rpm.`, "Race cams come with uprated springs for higher RPM."],
+      message: `The rev limit is ${tune.revLimit} rpm, but these cams are only safe to ${cam.valvetrainLimit} rpm.`,
+      cause: "Above that speed the springs can't shut the valves in time. A valve can float and hit a piston.",
+      fixes: [`Set the rev limit to ${cam.valvetrainLimit} rpm or less.`, "Race cams come with stronger springs so you can rev higher."],
     });
   }
 
@@ -506,9 +506,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "THERMAL",
       severity: thermalLoad > 1 ? "critical" : "warning",
       slot: "cooling",
-      message: `Cooling system at ${Math.round(thermalLoad * 100)}% of capacity under sustained load.`,
-      cause: `About ${Math.round(COOLANT_SHARE * 100)}% of the fuel's energy (${Math.round(sThermal.fuelEnergyKw * COOLANT_SHARE)} kW at ${at(sThermal.point.rpm)}) ends up in the coolant and oil; the ${cooling.name} can reject ${cooling.capacityKw} kW.`,
-      fixes: ["Fit a larger radiator or oil cooler.", "More power always means more waste heat: cooling has to grow with it."],
+      message: `The radiator is at ${Math.round(thermalLoad * 100)}% on a long full-power run.`,
+      cause: `About ${Math.round(COOLANT_SHARE * 100)}% of the fuel's energy turns into heat in the water and oil (${Math.round(sThermal.fuelEnergyKw * COOLANT_SHARE)} kW at ${at(sThermal.point.rpm)}). The ${cooling.name} can only dump ${cooling.capacityKw} kW.`,
+      fixes: ["Fit a bigger radiator.", "More power always means more heat. Cooling has to grow with it."],
     });
   }
 
@@ -518,9 +518,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "IC_UNUSED",
       severity: "info",
       slot: "intercooler",
-      message: "The intercooler does nothing on this engine.",
-      cause: "An intercooler only removes heat added by compressing air. Without a turbocharger it adds pipework and cost but no benefit.",
-      fixes: ["Remove it to save budget, or fit a turbo."],
+      message: "The air cooler is doing nothing.",
+      cause: "An air cooler only helps when a turbo heats the air. With no turbo it is just extra pipes.",
+      fixes: ["Take it off and save the money, or add a turbo."],
     });
   }
   if (fuelP.stoichAfr < 14 && maxDuty > 0.8) {
@@ -528,9 +528,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "E85_FLOW",
       severity: "info",
       slot: "fuel",
-      message: `E85 needs ${Math.round((14.7 / fuelP.stoichAfr - 1) * 100)}% more fuel mass than gasoline for the same air.`,
-      cause: `Ethanol carries less energy per kg (${fuelP.lhvMjKg} vs 43.4 MJ/kg) but also needs less air to burn, so power per kg of air is similar while injector demand rises sharply.`,
-      fixes: ["Size injectors for ethanol: around 1.5× the gasoline requirement."],
+      message: `E85 needs ${Math.round((14.7 / fuelP.stoichAfr - 1) * 100)}% more fuel than normal gas for the same air.`,
+      cause: `E85 has less energy in each kilogram, but it also needs less air to burn. Power stays similar. The squirters just have to spray a lot more.`,
+      fixes: ["Use squirters about 1.5 times bigger than you would for normal gas."],
     });
   }
   if (internals.compression > 10.5 && hasTurbo) {
@@ -538,9 +538,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "HICOMP_BOOST",
       severity: "warning",
       slot: "internals",
-      message: `A ${internals.compression}:1 compression ratio under boost leaves very little knock margin.`,
-      cause: "Boost multiplies the already-high compression pressure and temperature at the end of the compression stroke.",
-      fixes: ["Low-compression forged pistons suit turbo builds."],
+      message: `A ${internals.compression}:1 squeeze plus boost does not leave much room before knock.`,
+      cause: "Boost squishes air that is already being squished hard. That gets hot, and the fuel can pop too early.",
+      fixes: ["Lower-squeeze pistons are the ones you want with a turbo."],
     });
   }
 
@@ -551,9 +551,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "INTAKE_RESTRICT",
       severity: "info",
       slot: "intake",
-      message: `Peak airflow ${round(pFlow.airFlowKgS * 1000, 0)} g/s is close to the intake's capacity (${Math.round(intake.flowCapacity * 1000)} g/s).`,
-      cause: "Pressure losses rise with the square of flow, so the engine (or turbo) draws from below atmospheric pressure at high RPM.",
-      fixes: ["A higher-flow intake recovers that pressure."],
+      message: `The engine wants ${round(pFlow.airFlowKgS * 1000, 0)} g of air each second. This intake is only happy to about ${Math.round(intake.flowCapacity * 1000)} g.`,
+      cause: "A small intake starts blocking the air when the engine is spinning fast. The engine then has to suck harder, which costs power.",
+      fixes: ["A bigger intake lets that air through."],
     });
   }
   if (pFlow.airFlowKgS > exh.flowCapacity * 0.8) {
@@ -561,9 +561,9 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
       code: "EXHAUST_RESTRICT",
       severity: "info",
       slot: "exhaust",
-      message: `Exhaust back-pressure is limiting the engine at ${at(pFlow.rpm)}.`,
-      cause: `${round(pFlow.airFlowKgS * 1000, 0)} g/s of gas through a system rated for ${Math.round(exh.flowCapacity * 1000)} g/s leaves residual gas in the cylinders and lowers volumetric efficiency.`,
-      fixes: ["A larger-bore exhaust raises VE and helps turbo spool."],
+      message: `The exhaust is holding the engine back at ${at(pFlow.rpm)}.`,
+      cause: `${round(pFlow.airFlowKgS * 1000, 0)} g of gas each second is a lot for a pipe made for about ${Math.round(exh.flowCapacity * 1000)} g. Old gas stays in the cylinders and the engine can't breathe as well.`,
+      fixes: ["A bigger exhaust helps the engine breathe, and helps a turbo wake up."],
     });
   }
 
@@ -577,7 +577,7 @@ export function simulate(build: Build, rawTune: Tune): SimResult {
   const wheelPeak = Math.max(...curve.map((p) => (Math.min(p.torqueNm, clutchCap) * p.rpm * 2 * Math.PI) / 60 / 745.7)) * drivetrainEfficiency(build);
 
   if (diagnostics.length === 0) {
-    diagnostics.push({ code: "OK", severity: "info", message: "All systems within operating limits.", cause: "No limits approached during the sweep." });
+    diagnostics.push({ code: "OK", severity: "info", message: "Everything looks safe.", cause: "Nothing got too hot, too lean, or too stressed on this test." });
   }
 
   return {

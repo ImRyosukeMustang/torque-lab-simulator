@@ -35,7 +35,7 @@ export function TunePanel({ disabled }: { disabled?: boolean }) {
     <div className="space-y-4">
       {locked && (
         <p className="rounded-md border border-border bg-muted px-3 py-2 text-xs text-muted-foreground">
-          This factory computer cannot be changed. Fit a tunable ECU to adjust fuel, spark timing, and the rev limit.
+          This computer is locked. Buy a better one if you want to change the fuel, the spark, or how high it revs.
         </p>
       )}
       <Row
@@ -47,10 +47,10 @@ export function TunePanel({ disabled }: { disabled?: boolean }) {
         step={0.05}
         disabled={disabled || !turbo}
         onChange={(v) => update({ boostTarget: Math.round(v * 100) / 100 })}
-        hint={turbo ? "This is the boost limit. The turbo needs time to build pressure." : "Fit a turbo to change the boost."}
+        hint={turbo ? "How much boost you are asking for. The turbo needs a moment to build it." : "Buy a turbo first. Then you can set the boost."}
       />
       <Row
-        label="Fuel mix (WOT)"
+        label="Fuel mix"
         value={tune.lambdaTarget}
         unit=""
         display={`λ ${tune.lambdaTarget.toFixed(2)} · ${afr}:1`}
@@ -59,9 +59,9 @@ export function TunePanel({ disabled }: { disabled?: boolean }) {
         step={0.01}
         disabled={disabled || locked}
         onChange={(v) => update({ lambdaTarget: Math.round(v * 100) / 100 })}
-        hint={`A lower number adds more fuel to help cool the engine. The best power is near 0.87. This setting works with ${fuel.name}.`}
+        hint="A lower number means more fuel, which helps cool the engine. The strongest mix is near 0.87."
       />
-      <Row label="Spark timing" value={tune.timingOffset} unit="°" min={-ecu.timingRange} max={ecu.timingRange} step={0.5} disabled={disabled || locked} onChange={(v) => update({ timingOffset: v })} hint="More advance can add power, but too much can damage the engine." />
+      <Row label="Spark timing" value={tune.timingOffset} unit="°" min={-ecu.timingRange} max={ecu.timingRange} step={0.5} disabled={disabled || locked} onChange={(v) => update({ timingOffset: v })} hint="Sparking sooner can add power. Too soon and the fuel pops early and can hurt the engine." />
       <Row label="Rev limit" value={tune.revLimit} unit=" rpm" min={ecu.revLimitRange[0]} max={ecu.revLimitRange[1]} step={100} disabled={disabled || ecu.revLimitRange[0] === ecu.revLimitRange[1]} onChange={(v) => update({ revLimit: v })} />
     </div>
   );
