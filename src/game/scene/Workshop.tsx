@@ -3,7 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { dynoLive } from "../dynoLive";
-import { SCENE_COLORS as C, WHEEL } from "./layout";
+import { SCENE_COLORS as C, WHEEL, WORKBENCHES } from "./layout";
 
 // Seeded PRNG so the generated textures are identical every load.
 function rng(seed: number) {
@@ -619,7 +619,9 @@ export function Workshop({ reflect = 0, decorations = true, showcase = false }: 
       <TyreStack position={[-6.9, 0, 2.0]} />
       <Tyre position={[-6.3, 0.11, 1.6]} rotation={[Math.PI / 2, 0, 0]} />
       <TwoPostLift position={[5.6, 0, -3.6]} />
-      <Workbench position={[-7.3, 0, -1.2]} rotation={Math.PI / 2} />
+      {WORKBENCHES.map((bench) => (
+        <Workbench key={bench.position.join(",")} position={bench.position} rotation={bench.rotation} />
+      ))}
       <Cabinet position={[-3.4, 0, -6.4]} />
       <Cabinet position={[-1.8, 0, -6.4]} />
       <Cabinet position={[-7.4, 0, -3]} rotation={Math.PI / 2} />

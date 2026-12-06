@@ -47,6 +47,18 @@ export const VIEWS = {
   bay: { target: [1.22, 0.62, 0] as Vec3, camera: [3.3, 2.5, 1.9] as Vec3 },
   dyno: { target: [0.4, 0.6, 0] as Vec3, camera: [3.9, 2.0, 3.6] as Vec3 },
   paint: { target: [0, 0.55, 0] as Vec3, camera: [4.6, 1.5, 4.4] as Vec3 },
+  /** Wide enough to see the back bench and the open engine bay at once. */
+  install: { target: [0.7, 0.8, -1.15] as Vec3, camera: [4.4, 2.55, 3.5] as Vec3 },
 };
+
+/** Wooden benches already standing in the garage. Parts are picked up off the back one. */
+export const WORKBENCHES: { position: Vec3; rotation: number }[] = [
+  { position: [-7.3, 0, -1.2], rotation: Math.PI / 2 },
+  { position: [0.4, 0, -3.15], rotation: 0 },
+];
+/** Top of the back bench, clear of the toolbox and the spare head. */
+export const BENCH_PICKUP: Vec3 = [0.62, 1.02, -2.98];
+/** Empty spot on the same bench where the old part is set down. */
+export const BENCH_DROPOFF: Vec3 = [-0.55, 1.02, -3.15];
 
 export const WHEEL = { radius: 0.33, frontX: 1.33, rearX: -1.33, z: 0.8 };

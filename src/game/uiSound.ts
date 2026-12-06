@@ -69,6 +69,10 @@ export const uiSound = {
   sell(): void { chime([1100, 730]); },
   deny(): void { play([hit(0, 110, 0.16, 0.08, false, 85), hit(0.06, 125, 0.1, 0.06, false, 100)]); },
   install(slot: SlotId): void { play(installation(slot)); },
+  /** Part picked up off the wooden bench. */
+  lift(): void { play([hit(0, 240, 0.07, 0.16, true, 140), hit(0.02, 1680, 0.045, 0.08, false, 1200)]); },
+  /** Metal set down on the bench or into the engine bay. */
+  seat(): void { play([hit(0, 160, 0.09, 0.22), hit(0.012, 920, 0.05, 0.11, false, 640)]); },
   remove(): void { play([...ratchet(0), hit(0.19, 530, 0.13, 0.15)]); },
   spray(): void {
     if (!enabled || !volume) return;

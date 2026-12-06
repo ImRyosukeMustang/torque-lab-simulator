@@ -55,7 +55,7 @@ export interface Settings {
   /** Skip the pre-race controls guide on future races. */
   raceControlsHintDismissed: boolean;
 }
-export type CameraView = "exterior" | "bay" | "dyno" | "paint" | SlotId;
+export type CameraView = "exterior" | "bay" | "dyno" | "paint" | "install" | SlotId;
 
 /** A bought part traveling from the bench onto the car. */
 export interface PartSwap {
@@ -257,7 +257,7 @@ export const useGame = create<Store>((set, get) => {
       set({
         partSwap: { slot: part.slot, oldId: game.build[part.slot], newId: id, started },
         tab: "workshop",
-        view: part.slot,
+        view: "install",
         hoodOpen: true,
         selectedSlot: part.slot,
       });
@@ -265,7 +265,7 @@ export const useGame = create<Store>((set, get) => {
         const live = get();
         if (live.partSwap?.started !== started) return;
         commit(next);
-        set({ partSwap: null });
+        set({ partSwap: null, view: part.slot });
       }, 2400);
     },
     updateTune: (t) => {
