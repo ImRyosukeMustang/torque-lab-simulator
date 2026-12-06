@@ -3,7 +3,7 @@ import type { SlotId } from './sim/types';
 type Grade = 'bronze' | 'silver' | 'gold';
 interface Hit { at: number; hz: number; duration: number; level: number; noise?: boolean; end?: number }
 let enabled = true, volume = 0.65, bus: GainNode | null = null, busContext: AudioContext | null = null;
-let clickAt = -Infinity, sprayAt = -Infinity;
+let clickAt = -Infinity, sprayAt = -Infinity, peekAt = -Infinity;
 const unit = (v: number) => Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
 function play(hits: Hit[]): void {
   if (!enabled || !volume) return;
@@ -26,7 +26,7 @@ function play(hits: Hit[]): void {
 function hit(at: number, hz: number, duration = 0.08, level = 0.12, noise = true, end = hz * 0.65): Hit {
   return { at, hz, duration, level, noise, end };
 }
-function chime(notes: number[]): void { play(notes.map((hz, i) => hit(i * 0.085, hz, 0.17, 0.065, false, hz))); }
+function chime(notes: number[]): void { play(notes.map((hz, i) => hit(i * 0.07, hz, 0.14, 0.06, false, hz))); }
 const ratchet = (at: number, count = 4): Hit[] => Array.from({ length: count }, (_, i) => hit(at + i * 0.035, 1900 + i * 90, 0.035, 0.09));
 const clamp = (at: number): Hit[] => [hit(at, 2800, 0.04, 0.11), hit(at + 0.08, 1800, 0.06, 0.1)];
 /** Short material-specific arrangements, not random cosmetic variation. */
@@ -52,6 +52,22 @@ function installation(slot: SlotId): Hit[] {
     case 'body': return [hit(0, 300, 0.2, 0.2), ...[0.24, 0.32, 0.4, 0.48, 0.56, 0.64].map(t => hit(t, 3100, 0.025, 0.1)), ...ratchet(0.7, 5)];
   }
 }
+const TAB_NOTE: Record<string, number> = {
+  workshop: 523,
+  race: 587,
+  dyno: 659,
+  drivetrain: 698,
+  paint: 784,
+  career: 880,
+};
+const PART_NOTE = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319, 1397, 1568, 1760, 1976, 2093];
+const partNote = (slot?: string) => {
+  if (!slot) return 784;
+  let n = 0;
+  for (let i = 0; i < slot.length; i++) n = (n + slot.charCodeAt(i) * (i + 3)) % PART_NOTE.length;
+  return PART_NOTE[n]!;
+};
+
 export const uiSound = {
   configure(opts: { enabled: boolean; volume: number }): void {
     enabled = opts.enabled; volume = unit(opts.volume);
@@ -62,8 +78,37 @@ export const uiSound = {
     const now = Date.now(); if (now - clickAt < 40) return; clickAt = now;
     play([hit(0, 2200, 0.035, 0.08)]);
   },
-  tab(): void { play([hit(0, 1100, 0.055, 0.075)]); },
-  select(): void { play([hit(0, 1180, 0.035, 0.065, false, 1180), hit(0.045, 1760, 0.045, 0.055, false, 1760)]); },
+  tab(which?: string): void {
+    const root = TAB_NOTE[which ?? "workshop"] ?? 659;
+    play([
+      hit(0, root, 0.08, 0.07, false, root),
+      hit(0.07, root * 1.25, 0.09, 0.06, false, root * 1.25),
+      hit(0.14, root * 1.5, 0.12, 0.055, false, root * 1.5),
+    ]);
+  },
+  select(slot?: string): void {
+    const n = partNote(slot);
+    play([
+      hit(0, n, 0.055, 0.06, false, n),
+      hit(0.06, n * 1.5, 0.08, 0.05, false, n * 1.5),
+    ]);
+  },
+  /** Camera move between the car and the engine bay. */
+  look(): void {
+    play([
+      hit(0, 240, 0.1, 0.055, true, 980),
+      hit(0.05, 1318, 0.07, 0.045, false, 1760),
+    ]);
+  },
+  /** Quiet note when the pointer lands on a different part. */
+  peek(slot?: string): void {
+    if (!enabled || !volume) return;
+    const now = Date.now();
+    if (now - peekAt < 90) return;
+    peekAt = now;
+    const n = partNote(slot);
+    play([hit(0, n * 2, 0.04, 0.032, false, n * 2)]);
+  },
   toggle(on: boolean): void { play([hit(0, on ? 1700 : 1000, 0.06, 0.075, false)]); },
   buy(): void { chime([880, 1320]); },
   sell(): void { chime([1100, 730]); },

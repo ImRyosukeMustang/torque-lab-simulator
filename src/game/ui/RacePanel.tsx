@@ -27,13 +27,13 @@ export function StreetRivalCard() {
       done: turbo,
       label: "Put the small turbo on",
       detail: "Open Turbo, buy the small one, then fit it on the car.",
-      action: !turbo ? <Button size="sm" variant="outline" onClick={() => selectSlot("turbo")}><Wrench /> Turbo parts</Button> : null,
+      action: !turbo ? <Button size="sm" variant="outline" data-sound="none" onClick={() => selectSlot("turbo")}><Wrench /> Turbo parts</Button> : null,
     },
     {
       done: boostSet,
       label: `Check the boost target (${pressure(game.tune.boostTarget, units)})`,
       detail: "About 0.4 bar of boost is enough to start. You can buy a better computer later.",
-      action: turbo && !boostSet ? <Button size="sm" variant="outline" onClick={() => selectSlot("ecu")}>Computer</Button> : null,
+      action: turbo && !boostSet ? <Button size="sm" variant="outline" data-sound="none" onClick={() => selectSlot("ecu")}>Computer</Button> : null,
     },
     {
       done: false,

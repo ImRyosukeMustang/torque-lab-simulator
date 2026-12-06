@@ -133,6 +133,7 @@ export function PaintPanel() {
             <button
               key={slot}
               type="button"
+              data-sound="none"
               onClick={() => selectSlot(slot)}
               className="flex items-center justify-between gap-2 rounded-md border border-border bg-background/40 px-3 py-2 text-left hover:border-primary/50"
             >

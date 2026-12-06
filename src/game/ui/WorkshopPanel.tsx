@@ -108,7 +108,7 @@ export function WorkshopPanel() {
                   onClick={() => selectSlot(slot)}
                   onMouseEnter={() => setHovered(slot)}
                   onMouseLeave={() => setHovered(null)}
-                  data-sound="select"
+                  data-sound="none"
                   title={`${SLOT_LABEL[slot]} · ${part.name}`}
                   aria-pressed={active}
                   className={cn(

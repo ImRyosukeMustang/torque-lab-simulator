@@ -202,7 +202,7 @@ export const useGame = create<Store>((set, get) => {
     setTab: (tab) => {
       if (get().dynoRunning && tab !== get().tab) return;
       if (get().game.tutorial !== "done" && TUTORIAL_LOCKED_TABS.includes(tab)) return uiSound.deny();
-      if (tab !== get().tab) uiSound.tab();
+      if (tab !== get().tab) uiSound.tab(tab);
       if (tab === "paint") {
         set({ tab, view: "paint", hoodOpen: false });
         return;
@@ -213,14 +213,21 @@ export const useGame = create<Store>((set, get) => {
     },
     selectSlot: (selectedSlot, focus = true) => {
       if (get().dynoRunning) return;
+      if (selectedSlot !== get().selectedSlot) uiSound.select(selectedSlot);
       set(focus ? { selectedSlot, view: selectedSlot, hoodOpen: true, tab: "workshop" } : { selectedSlot });
     },
-    setView: (view) => set({ view, hoodOpen: view === "exterior" ? get().hoodOpen : view === "paint" ? false : true }),
+    setView: (view) => {
+      if (view !== get().view) uiSound.look();
+      set({ view, hoodOpen: view === "exterior" ? get().hoodOpen : view === "paint" ? false : true });
+    },
     setHoodOpen: (hoodOpen) => {
       if (hoodOpen !== get().hoodOpen) uiSound.hood(hoodOpen);
       set({ hoodOpen });
     },
-    setHovered: (hoveredSlot) => set({ hoveredSlot }),
+    setHovered: (hoveredSlot) => {
+      if (hoveredSlot && hoveredSlot !== get().hoveredSlot) uiSound.peek(hoveredSlot);
+      set({ hoveredSlot });
+    },
     buy: (id) => {
       const next = buyPart(get().game, id);
       if (next === get().game) return uiSound.deny();

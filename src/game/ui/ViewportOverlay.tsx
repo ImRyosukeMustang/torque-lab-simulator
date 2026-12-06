@@ -44,10 +44,10 @@ export function ViewportOverlay() {
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
-          <button className={chip(view === "exterior")} onClick={() => setView("exterior")}>
+          <button className={chip(view === "exterior")} data-sound="none" onClick={() => setView("exterior")}>
             <Car className="h-3.5 w-3.5" /> Exterior
           </button>
-          <button className={chip(view === "bay")} onClick={() => setView("bay")}>
+          <button className={chip(view === "bay")} data-sound="none" onClick={() => setView("bay")}>
             <Cpu className="h-3.5 w-3.5" /> Engine bay
           </button>
           <button
