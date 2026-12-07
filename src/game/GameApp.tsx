@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { getAudioContext } from "./audioCore";
 import { getGamePlatform } from "./platform";
+import { beginRaceAttempt } from "./raceBreak";
 import { trackGameLoaded, trackSessionLength, trackTutorialAbandoned } from "./telemetry";
 import { RaceScreen } from "./race/RaceScreen";
 import { installGlobalClickSound } from "./uiSound";
@@ -198,7 +199,7 @@ export function GameApp() {
             getAudioContext();
             const game = useGame.getState().game;
             if (game.tutorial !== "done" && (game.raceWins["r1"] ?? 0) === 0) {
-              useGame.getState().startRace({ eventId: "r1", rivalId: "kai", distance: "quarter" });
+              void beginRaceAttempt(() => useGame.getState().startRace({ eventId: "r1", rivalId: "kai", distance: "quarter" }));
             }
             sessionHasStarted.current = true;
             gameHasStarted.current = true;
