@@ -7,6 +7,7 @@ import { configKey } from "../sim/economy";
 import { getPart } from "../sim/parts";
 import { builderCareerProgress, racingCareerProgress } from "../sim/careerProgress";
 import { isRaceUnlocked, makeRaceCar, purseFor, RACE_DISTANCE_LABEL, RACE_EVENTS, RIVALS, rivalGhost, rivalPower, rivalRating, ratingTier, type RaceDistance } from "../sim/race";
+import { beginRaceAttempt } from "../raceBreak";
 import { useGame } from "../store";
 import { pressure } from "../units";
 import { fmtCredits } from "./format";
@@ -39,7 +40,7 @@ export function StreetRivalCard() {
       done: false,
       label: "Beat Kai over the quarter mile",
       detail: "Go on the green light and shift when it says so. That first win pays you.",
-      action: <Button size="sm" variant="race" onClick={() => startRace({ eventId: "r1", rivalId: "kai", distance: "quarter" })}><Flag /> Race</Button>,
+      action: <Button size="sm" variant="race" onClick={() => void beginRaceAttempt(() => startRace({ eventId: "r1", rivalId: "kai", distance: "quarter" }))}><Flag /> Race</Button>,
     },
   ];
   const activeStep = steps.findIndex((step) => !step.done);
@@ -212,7 +213,7 @@ export function RacePanel() {
                 <div className="flex shrink-0 flex-col items-end gap-1.5">
                   <span className="font-mono text-xs text-primary">{fmtCredits(purseFor(ev, won))}</span>
                   {open ? (
-                    <Button size="sm" variant={won ? "outline" : "race"} onClick={() => startRace({ eventId: ev.id, rivalId: ev.rival, distance: ev.distance })}>
+                    <Button size="sm" variant={won ? "outline" : "race"} onClick={() => void beginRaceAttempt(() => startRace({ eventId: ev.id, rivalId: ev.rival, distance: ev.distance }))}>
                       <Flag /> {won ? "Rematch" : "Race"}
                     </Button>
                   ) : (
@@ -271,7 +272,7 @@ export function RacePanel() {
           <span className="font-mono text-[11px] text-muted-foreground">
             best {game.raceBest[`free:${freeRival}:${freeDist}`]?.toFixed(2) ?? "—"} s
           </span>
-          <Button size="sm" onClick={() => startRace({ eventId: null, rivalId: freeRival, distance: freeDist })}>
+          <Button size="sm" onClick={() => void beginRaceAttempt(() => startRace({ eventId: null, rivalId: freeRival, distance: freeDist }))}>
             <Trophy /> Free run
           </Button>
         </div>
