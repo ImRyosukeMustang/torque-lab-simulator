@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { purchaseBlock } from "../sim/economy";
 import { GUIDE_STEPS, resolvedGuideStep, type GuideStep } from "../sim/onboarding";
+import { beginRaceAttempt } from "../raceBreak";
 import { useGame, type Tab } from "../store";
 
 const LESSONS: Record<Exclude<GuideStep, "done">, { title: string; text: string; detail: string; tab: Tab }> = {
@@ -57,7 +58,7 @@ export function TutorialGuide() {
         ) : step === "install" ? (
           <Button size="sm" onClick={() => install("turbo-t25")}><Wrench /> Fit it on the car</Button>
         ) : step === "race" ? (
-          <Button size="sm" variant="race" onClick={() => startRace({ eventId: "r1", rivalId: "kai", distance: "quarter" })}><Flag /> Race Kai</Button>
+          <Button size="sm" variant="race" onClick={() => void beginRaceAttempt(() => startRace({ eventId: "r1", rivalId: "kai", distance: "quarter" }))}><Flag /> Race Kai</Button>
         ) : (
           <Button size="sm" onClick={next}>{step === "saving" ? <Check /> : <ArrowRight />}{step === "welcome" ? "Let's build" : step === "controls" ? "Ready to race" : step === "saving" ? "Finish tutorial" : "Next lesson"}</Button>
         )}
