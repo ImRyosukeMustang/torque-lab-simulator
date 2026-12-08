@@ -218,6 +218,20 @@ describe("economy and saves", () => {
     expect(migrated.researched).toEqual([]);
   });
 
+  it("adds default cabin upholstery when migrating saves without seat customisation", () => {
+    const old = JSON.parse(serialize(newGame()));
+    delete old.cosmetics.seatColor;
+    delete old.cosmetics.seatMaterial;
+
+    const migrated = deserialize(JSON.stringify(old));
+    expect(migrated.cosmetics.seatColor).toBe("#1a1c1e");
+    expect(migrated.cosmetics.seatMaterial).toBe("cloth");
+    // Existing paint and wheel choices must survive this partial migration.
+    old.cosmetics.paint = "#16264a";
+    const migratedWithPaint = deserialize(JSON.stringify(old));
+    expect(migratedWithPaint.cosmetics.paint).toBe("#16264a");
+  });
+
   it("adds default underglow settings when migrating a version 6 save", () => {
     const v6 = JSON.parse(serialize(newGame()));
     v6.version = 6;
