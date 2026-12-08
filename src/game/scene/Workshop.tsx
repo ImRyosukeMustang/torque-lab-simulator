@@ -515,7 +515,7 @@ export function Workshop({ reflect = 0, decorations = true, showcase = false }: 
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[24, 24]} />
+        <planeGeometry args={[48, 48]} />
         {reflect > 0 ? (
           // Sealed epoxy workshop floor: blurred reflections broken up by the roughness map.
           <MeshReflectorMaterial
@@ -556,6 +556,19 @@ export function Workshop({ reflect = 0, decorations = true, showcase = false }: 
         <boxGeometry args={[24, 6, 0.2]} />
         <meshStandardMaterial map={wall} roughness={0.75} />
       </mesh>
+      {/* Outer garage shell: keeps every orbit angle inside the workshop instead of exposing the dark scene background. */}
+      {[-1, 1].map((side) => (
+        <group key={side}>
+          <mesh position={[side * 23.9, 6, 0]} receiveShadow>
+            <boxGeometry args={[0.25, 12, 48]} />
+            <meshStandardMaterial map={wall} roughness={0.75} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position={[0, 6, side * 23.9]} receiveShadow>
+            <boxGeometry args={[48, 12, 0.25]} />
+            <meshStandardMaterial map={wall} roughness={0.75} side={THREE.DoubleSide} />
+          </mesh>
+        </group>
+      ))}
       {/* ceiling light strips */}
       {[-2, 0, 2].map((z) => (
         <mesh key={z} position={[0, 5, z]}>
@@ -565,7 +578,7 @@ export function Workshop({ reflect = 0, decorations = true, showcase = false }: 
       ))}
       {/* ceiling and roof beams */}
       <mesh position={[0, 6, 0]} rotation-x={Math.PI / 2}>
-        <planeGeometry args={[24, 24]} />
+        <planeGeometry args={[48, 48]} />
         <meshStandardMaterial color="#17191c" roughness={0.9} side={THREE.DoubleSide} />
       </mesh>
       {[-5, -2.5, 0, 2.5, 5].map((z) => (
