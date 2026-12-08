@@ -36,26 +36,29 @@ export const SLOT_FOCUS: Record<SlotId, { target: Vec3; camera: Vec3 }> = {
   gearbox: { target: [0.45, 0.3, 0], camera: [0.6, 0.45, 2.9] },
   clutch: { target: [0.62, 0.35, 0], camera: [0.9, 0.5, 2.7] },
   differential: { target: [-1.33, 0.3, 0], camera: [-2.6, 0.5, 2.4] },
-  drivetrain: { target: [0, 0.45, 0], camera: [4.4, 0.9, 5.6] },
+  drivetrain: { target: [0, 0.45, 0], camera: [3.2, 0.9, 4.2] },
   aero: { target: [1.6, 0.35, 0], camera: [4.2, 0.7, 2.6] },
-  wing: { target: [-1.9, 1.05, 0], camera: [-4.4, 1.9, 2.8] },
+  wing: { target: [-1.9, 1.05, 0], camera: [-3.6, 1.7, 2.2] },
   body: { target: [0, 0.5, 0], camera: [0.2, 1.0, 5.6] },
 };
 
 export const VIEWS = {
-  exterior: { target: [0, 0.6, 0] as Vec3, camera: [5.4, 2.1, 5.0] as Vec3 },
+  exterior: { target: [0, 0.6, 0] as Vec3, camera: [4.2, 1.75, 3.9] as Vec3 },
   bay: { target: [1.22, 0.62, 0] as Vec3, camera: [3.3, 2.5, 1.9] as Vec3 },
   dyno: { target: [0.4, 0.6, 0] as Vec3, camera: [3.9, 2.0, 3.6] as Vec3 },
-  paint: { target: [0, 0.55, 0] as Vec3, camera: [4.6, 1.5, 4.4] as Vec3 },
+  paint: { target: [0, 0.55, 0] as Vec3, camera: [3.8, 1.45, 3.5] as Vec3 },
   /** Wide enough to see the back bench and the open engine bay at once. */
-  install: { target: [0.7, 0.8, -1.15] as Vec3, camera: [4.4, 2.55, 3.5] as Vec3 },
+  install: { target: [0.7, 0.8, -1.15] as Vec3, camera: [3.6, 2.2, 2.8] as Vec3 },
 };
 
 /** Wooden benches already standing in the garage. Parts are picked up off the back one. */
 export const WORKBENCHES: { position: Vec3; rotation: number }[] = [
-  { position: [-7.3, 0, -1.2], rotation: Math.PI / 2 },
   { position: [0.4, 0, -3.15], rotation: 0 },
 ];
+/** Big parts bench along the left wall. Paint cans and spare parts live on it. */
+export const SIDE_BENCH: Vec3 = [-4.85, 0, -0.15];
+/** Where a paint can lifts off the side bench. */
+export const COLOR_PICKUP: Vec3 = [-3.7, 1.16, -0.15];
 /** Top of the back bench, clear of the toolbox and the spare head. */
 export const BENCH_PICKUP: Vec3 = [0.62, 1.02, -2.98];
 /** Empty spot on the same bench where the old part is set down. */
