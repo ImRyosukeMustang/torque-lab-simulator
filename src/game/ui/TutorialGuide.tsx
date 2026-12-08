@@ -7,11 +7,11 @@ import { beginRaceAttempt } from "../raceBreak";
 import { useGame, type Tab } from "../store";
 
 const LESSONS: Record<Exclude<GuideStep, "done">, { title: string; text: string; detail: string; tab: Tab }> = {
-  welcome: { title: "Race first", text: "Tap Race. You go straight onto the strip against Kai. He is easy. Hints pop up while you drive.", detail: "Hold the gas, go when the light is green, and shift when the game stops and says SHIFT NOW.", tab: "race" },
+  welcome: { title: "Race first", text: "Tap Race. You go straight onto the strip against Gus. He is easy. Hints pop up while you drive.", detail: "Hold the gas, go when the light is green, and shift when the game stops and says SHIFT NOW.", tab: "race" },
   buy: { title: "Buy one upgrade", text: "Open the shop and buy the small turbo. It shows up on the bench. You put it on the car yourself.", detail: "Save the rest of your money for the next race. One upgrade at a time.", tab: "workshop" },
   install: { title: "Watch it go on", text: "Press Fit it. The new part lands on the bench, the old one comes out, then the new one goes in.", detail: "Point at parts in the engine bay. They light up and tell you their name.", tab: "workshop" },
   controls: { title: "How to drive", text: "Hold GAS to rev. Launch on the green light. Shift up when the lights flash.", detail: "Too little rev and you bog. Too much and the tyres smoke. Shift when it says so.", tab: "race" },
-  race: { title: "Beat Kai", text: "Win the quarter mile. You get paid, then we point at the one upgrade to buy next.", detail: "Lost? Run it again. The hint on screen tells you what to try.", tab: "race" },
+  race: { title: "Beat Gus", text: "Win the quarter mile. You get paid, then we point at the one upgrade to buy next.", detail: "Lost? Run it again. The hint on screen tells you what to try.", tab: "race" },
   dyno: { title: "See how strong it is", text: "The power test tells you the horsepower. Hit start, wait, then read what to fix.", detail: "A better computer unlocks more settings. After you change a part, test again before you hand the car to a customer.", tab: "dyno" },
   drivetrain: { title: "Get the power to the tyres", text: "This screen is the gears. Short gears jump off the line. Long gears go faster in that gear.", detail: "The gearbox you bought decides which gears you can change. Tyres, the clutch, and which wheels drive all change the launch.", tab: "drivetrain" },
   paint: { title: "Make it look like yours", text: "Paint, wheels, stripes, and glow are here. Body kits and wings also change how the car drives.", detail: "Pushing the car down helps the tyres grip, but catching more wind can make the straight slower. Paint colour does not add power.", tab: "paint" },
@@ -58,7 +58,7 @@ export function TutorialGuide() {
         ) : step === "install" ? (
           <Button size="sm" onClick={() => install("turbo-t25")}><Wrench /> Fit it on the car</Button>
         ) : step === "race" ? (
-          <Button size="sm" variant="race" onClick={() => void beginRaceAttempt(() => startRace({ eventId: "r1", rivalId: "kai", distance: "quarter" }))}><Flag /> Race Kai</Button>
+          <Button size="sm" variant="race" onClick={() => void beginRaceAttempt(() => startRace({ eventId: "r1", rivalId: "gus", distance: "quarter" }))}><Flag /> Race Gus</Button>
         ) : (
           <Button size="sm" onClick={next}>{step === "saving" ? <Check /> : <ArrowRight />}{step === "welcome" ? "Let's build" : step === "controls" ? "Ready to race" : step === "saving" ? "Finish tutorial" : "Next lesson"}</Button>
         )}
