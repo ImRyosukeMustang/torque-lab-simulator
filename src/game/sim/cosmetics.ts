@@ -2,6 +2,7 @@
 export type PaintFinish = "gloss" | "metallic" | "pearl" | "satin" | "matte";
 export type RimStyle = "five" | "mesh" | "dish" | "turbine";
 export type StripeStyle = "none" | "twin" | "center" | "side";
+export type SeatMaterial = "cloth" | "leather" | "suede" | "alcantara";
 
 export interface Cosmetics {
   paint: string;
@@ -15,6 +16,9 @@ export interface Cosmetics {
   underglowColor: string;
   /** Window tint 0 (light) .. 1 (limo). */
   tint: number;
+  /** Cabin upholstery. Visual only. */
+  seatColor: string;
+  seatMaterial: SeatMaterial;
 }
 
 export const DEFAULT_COSMETICS: Cosmetics = {
@@ -28,6 +32,8 @@ export const DEFAULT_COSMETICS: Cosmetics = {
   underglow: false,
   underglowColor: "#38bdf8",
   tint: 0.6,
+  seatColor: "#1a1c1e",
+  seatMaterial: "cloth",
 };
 
 export const PAINT_PRESETS: { name: string; hex: string }[] = [
@@ -97,6 +103,22 @@ export const STRIPE_LABEL: Record<StripeStyle, string> = {
   twin: "Twin stripes",
   center: "Centre stripe",
   side: "Side flash",
+};
+
+export const SEAT_COLORS: { name: string; hex: string }[] = [
+  { name: "Black", hex: "#1a1c1e" },
+  { name: "Charcoal", hex: "#3a3d42" },
+  { name: "Tan", hex: "#8a6844" },
+  { name: "Red", hex: "#7a1e1a" },
+  { name: "Cream", hex: "#d9d0c1" },
+  { name: "Blue", hex: "#1d3a66" },
+];
+
+export const SEAT_MATERIAL_LABEL: Record<SeatMaterial, string> = {
+  cloth: "Cloth",
+  leather: "Leather",
+  suede: "Suede",
+  alcantara: "Alcantara",
 };
 
 /** Euclidean RGB distance between two #rrggbb colours (0 = identical, ~441 = black vs white). */
