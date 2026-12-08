@@ -103,6 +103,15 @@ describe("race rewards", () => {
 });
 
 describe("rival field", () => {
+  it("uses Gus as the introductory opponent and makes him beatable with the stock car", () => {
+    expect(RACE_EVENTS[0]?.rival).toBe("gus");
+    const gus = rivalGhost("gus", "quarter").totalS!;
+    const kai = rivalGhost("kai", "quarter").totalS!;
+    const stock = driveRun(stockCar, perfect, "quarter").totalS!;
+    expect(gus).toBeGreaterThan(kai);
+    expect(stock).toBeLessThan(gus);
+  });
+
   it("there are 15 rivals, each rated 1-99", () => {
     expect(RIVALS).toHaveLength(15);
     for (const r of RIVALS) {

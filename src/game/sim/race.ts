@@ -632,7 +632,7 @@ export interface RaceEvent {
 export const REMATCH_SHARE = 0.1;
 
 export const RACE_EVENTS: RaceEvent[] = [
-  { id: "r1", title: "Street Rival", rival: "kai", distance: "quarter", purse: 2500 },
+  { id: "r1", title: "Street Rival", rival: "gus", distance: "quarter", purse: 2500 },
   { id: "r2", title: "Friday Night Heads-Up", rival: "mara", distance: "quarter", purse: 3000 },
   { id: "r3", title: "Industrial Half", rival: "mara", distance: "half", purse: 3800 },
   { id: "r4", title: "Club Shootout", rival: "dex", distance: "quarter", purse: 5000 },
