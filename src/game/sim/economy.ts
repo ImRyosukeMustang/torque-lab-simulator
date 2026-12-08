@@ -279,6 +279,9 @@ const cosmeticsSchema = z.object({
   tint: z.number().min(0).max(1),
   underglow: z.boolean().default(DEFAULT_COSMETICS.underglow),
   underglowColor: hex.default(DEFAULT_COSMETICS.underglowColor),
+  // New cabin fields default for saves created before seat customisation existed.
+  seatColor: hex.default(DEFAULT_COSMETICS.seatColor),
+  seatMaterial: z.enum(["cloth", "leather", "suede", "alcantara"]).default(DEFAULT_COSMETICS.seatMaterial),
 });
 // Accepts v1 saves (7 engine slots, no cosmetics) and v2 saves (AFR tune) and migrates them on load.
 // v4 added gear ratios and final drive; older tunes get the fitted gearbox's defaults on load.
