@@ -56,6 +56,7 @@ export function GameApp() {
   const [started, setStarted] = useState(false);
   const [platformReady, setPlatformReady] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  const [sceneError, setSceneError] = useState(false);
   const startupAt = useRef(
     performance.getEntriesByType("navigation")[0]?.startTime ?? performance.now(),
   );
@@ -177,7 +178,13 @@ export function GameApp() {
       <main className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative h-[42vh] shrink-0 bg-viewport lg:h-auto lg:flex-1">
           <Suspense fallback={<div className="absolute inset-0 bg-viewport" aria-label="Loading workshop scene" />}>
-            <GameCanvas onSceneReady={() => setSceneReady(true)} />
+            <GameCanvas
+              onSceneReady={() => {
+                setSceneReady(true);
+                setSceneError(false);
+              }}
+              onSceneError={(error) => setSceneError(Boolean(error))}
+            />
           </Suspense>
           <ViewportOverlay />
         </div>
@@ -192,7 +199,7 @@ export function GameApp() {
         </aside>
         {race && <RaceScreen cfg={race} />}
       </main>
-      {loaded && (!started || !sceneReady) && (
+      {loaded && (!started || (!sceneReady && !sceneError)) && (
         <StartSplash
           loading={started}
           onStart={() => {
