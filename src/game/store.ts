@@ -119,7 +119,13 @@ function loadSettings(): Settings {
       raceControlsHintDismissed: typeof raw.raceControlsHintDismissed === "boolean" ? raw.raceControlsHintDismissed : DEFAULT_SETTINGS.raceControlsHintDismissed,
     };
   } catch {
-    return DEFAULT_SETTINGS;
+    const memory = typeof navigator !== "undefined" && "deviceMemory" in navigator && typeof navigator.deviceMemory === "number"
+      ? navigator.deviceMemory
+      : undefined;
+    const cores = typeof navigator !== "undefined" && typeof navigator.hardwareConcurrency === "number"
+      ? navigator.hardwareConcurrency
+      : undefined;
+    return { ...DEFAULT_SETTINGS, quality: recommendedQuality(memory, cores) };
   }
 }
 
