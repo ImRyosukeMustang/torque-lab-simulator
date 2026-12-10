@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { engineAudio } from "../audio";
 import { AD_REWARD, configKey } from "../sim/economy";
 import { buildCost } from "../sim/parts";
-import { TUTORIAL_LOCKED_TABS, useGame, type Quality, type Tab } from "../store";
+import { recommendedQuality, TUTORIAL_LOCKED_TABS, useGame, type Quality, type Tab } from "../store";
 import { getGamePlatform } from "../platform";
 import type { Units } from "../units";
 import { AdButton } from "./AdButton";
@@ -234,13 +234,29 @@ function SettingsMenu() {
           </div>
           <div className="space-y-2">
             <span className="text-sm font-medium">Graphics quality</span>
-            <div className="grid grid-cols-4 gap-1">
+            <div className="grid grid-cols-5 gap-1">
+              <button
+                type="button"
+                aria-pressed={settings.qualityAuto}
+                onClick={() => {
+                  const memory = "deviceMemory" in navigator && typeof navigator.deviceMemory === "number"
+                    ? navigator.deviceMemory
+                    : undefined;
+                  save({ qualityAuto: true, quality: recommendedQuality(memory, navigator.hardwareConcurrency || undefined) });
+                }}
+                className={cn(
+                  "rounded-md border px-2 py-1 text-xs font-medium",
+                  settings.qualityAuto ? "border-primary/60 bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Auto
+              </button>
               {(Object.keys(QUALITY_LABEL) as Quality[]).map((q) => (
                 <button
                   key={q}
                   type="button"
                   aria-pressed={settings.quality === q}
-                  onClick={() => setSettings({ quality: q })}
+                  onClick={() => setSettings({ quality: q, qualityAuto: false })}
                   className={cn(
                     "rounded-md border px-2 py-1 text-xs font-medium",
                     settings.quality === q ? "border-primary/60 bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground",
@@ -250,7 +266,7 @@ function SettingsMenu() {
                 </button>
               ))}
             </div>
-            <p className="text-[11px] leading-snug text-muted-foreground">{QUALITY_HELP[settings.quality]} The game can lower the picture detail to help it run smoothly.</p>
+            <p className="text-[11px] leading-snug text-muted-foreground">{settings.qualityAuto ? "Automatically selected for this device and lowered further if performance drops." : QUALITY_HELP[settings.quality]} The game can lower the picture detail to help it run smoothly.</p>
           </div>
         </PopoverContent>
       </Popover>
