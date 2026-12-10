@@ -13,6 +13,8 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { AdButton } from "./AdButton";
+import { getGamePlatform } from "../platform";
 import { cn } from "@/lib/utils";
 import {
   CHAPTERS,
@@ -48,6 +50,9 @@ export function CareerPanel() {
   const lastResult = useGame((s) => s.lastResult);
   const submit = useGame((s) => s.submit);
   const research = useGame((s) => s.research);
+  const grantCredits = useGame((s) => s.grantCredits);
+  const [pendingContractBonus, setPendingContractBonus] = useState<number | null>(null);
+  const canShowRewarded = getGamePlatform().canShowRewarded();
   const setTab = useGame((s) => s.setTab);
   const builder = builderCareerProgress(game.progress);
   const racing = racingCareerProgress(game.raceWins);
@@ -82,6 +87,8 @@ export function CareerPanel() {
       });
       return;
     }
+    const bonusEligible = out.reward + out.styleBonus;
+    if (bonusEligible > 0) setPendingContractBonus(bonusEligible);
     const paid = [
       out.reward > 0
         ? `Contract paid ${fmtCredits(out.reward)}.`
@@ -118,6 +125,26 @@ export function CareerPanel() {
           ))}
         </div>
       </div>
+      {canShowRewarded && pendingContractBonus !== null && pendingContractBonus > 0 && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/40 bg-primary/10 p-3">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-sm font-semibold text-primary">Boost your latest contract payout</h3>
+            <p className="text-xs text-muted-foreground">Watch an optional ad to earn another {fmtCredits(pendingContractBonus)} credits.</p>
+          </div>
+          <AdButton
+            variant="reward"
+            size="sm"
+            onReward={() => {
+              grantCredits(pendingContractBonus);
+              setPendingContractBonus(null);
+              toast.success(`+${fmtCredits(pendingContractBonus)}`, { description: "Contract payout doubled." });
+            }}
+          >
+            Double payout
+          </AdButton>
+          <Button size="sm" variant="ghost" onClick={() => setPendingContractBonus(null)}>No thanks</Button>
+        </section>
+      )}
       <section className="grid gap-2 sm:grid-cols-2" aria-label="Career tracks">
         <div className="rounded-md border border-primary/45 bg-primary/10 p-3">
           <div className="flex items-center justify-between gap-2">
