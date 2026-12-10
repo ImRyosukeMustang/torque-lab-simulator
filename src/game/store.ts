@@ -80,12 +80,27 @@ function defaultUnits(): Units {
   }
 }
 
+/** Conservative first-run tier for memory- and CPU-constrained Chromebooks/laptops. */
+export function recommendedQuality(
+  deviceMemoryGb: number | undefined,
+  cpuCores: number | undefined,
+): Quality {
+  if ((deviceMemoryGb !== undefined && deviceMemoryGb <= 4) || (cpuCores !== undefined && cpuCores <= 2)) {
+    return "low";
+  }
+  return "medium";
+}
+
 function loadSettings(): Settings {
   try {
     const raw = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? "null") as Partial<Settings> | null;
-    if (!raw) return DEFAULT_SETTINGS;
+    const fallbackQuality = recommendedQuality(
+      "deviceMemory" in navigator && typeof navigator.deviceMemory === "number" ? navigator.deviceMemory : undefined,
+      typeof navigator.hardwareConcurrency === "number" ? navigator.hardwareConcurrency : undefined,
+    );
+    if (!raw) return { ...DEFAULT_SETTINGS, quality: fallbackQuality };
     return {
-      quality: raw.quality === "low" || raw.quality === "medium" || raw.quality === "high" || raw.quality === "ultra" ? raw.quality : DEFAULT_SETTINGS.quality,
+      quality: raw.quality === "low" || raw.quality === "medium" || raw.quality === "high" || raw.quality === "ultra" ? raw.quality : fallbackQuality,
       sound: typeof raw.sound === "boolean" ? raw.sound : DEFAULT_SETTINGS.sound,
       volume: typeof raw.volume === "number" && raw.volume >= 0 && raw.volume <= 1 ? raw.volume : DEFAULT_SETTINGS.volume,
       uiSound: typeof raw.uiSound === "boolean" ? raw.uiSound : DEFAULT_SETTINGS.uiSound,
