@@ -67,7 +67,7 @@ export interface PartSwap {
 
 const SAVE_KEY = "automech.save.v1";
 const SETTINGS_KEY = "automech.settings.v1";
-// Medium by default: Chromebooks and integrated GPUs are a large share of web players.
+// Medium is the normal default; first-run low-memory devices are assigned Low automatically.
 const DEFAULT_SETTINGS: Settings = { quality: "medium", sound: true, volume: 0.7, uiSound: true, units: defaultUnits(), autoShift: false, raceControlsHintDismissed: false };
 
 /** US, Liberia and Myanmar browsers default to imperial; everyone else metric. */
@@ -95,8 +95,12 @@ function loadSettings(): Settings {
   try {
     const raw = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? "null") as Partial<Settings> | null;
     const fallbackQuality = recommendedQuality(
-      "deviceMemory" in navigator && typeof navigator.deviceMemory === "number" ? navigator.deviceMemory : undefined,
-      typeof navigator.hardwareConcurrency === "number" ? navigator.hardwareConcurrency : undefined,
+      typeof navigator !== "undefined" && "deviceMemory" in navigator && typeof navigator.deviceMemory === "number"
+        ? navigator.deviceMemory
+        : undefined,
+      typeof navigator !== "undefined" && typeof navigator.hardwareConcurrency === "number"
+        ? navigator.hardwareConcurrency
+        : undefined,
     );
     if (!raw) return { ...DEFAULT_SETTINGS, quality: fallbackQuality };
     return {
