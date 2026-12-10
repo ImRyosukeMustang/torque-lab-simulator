@@ -33,7 +33,8 @@ class SceneErrorBoundary extends Component<
 function SceneFallback({
   onRetry,
   onUnavailable,
-}: { onRetry: () => void; onUnavailable?: () => void }) {
+  renderFallback = true,
+}: { onRetry: () => void; onUnavailable?: () => void; renderFallback?: boolean }) {
   const notified = useRef(false);
   const unavailable = useRef(onUnavailable);
   useEffect(() => {
@@ -44,6 +45,7 @@ function SceneFallback({
     notified.current = true;
     unavailable.current?.();
   }, []);
+  if (!renderFallback) return null;
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-viewport p-6 text-center">
       <div className="max-w-sm space-y-3 rounded-xl border border-border bg-card p-6 shadow-xl">
@@ -193,6 +195,7 @@ export function GameCanvas({
         fallback={
           <SceneFallback
             onRetry={retryScene}
+            renderFallback={false}
             onUnavailable={() => {
               const error = new Error("WebGL is unavailable on this device or browser");
               setSceneFailure(true);
@@ -204,7 +207,7 @@ export function GameCanvas({
       <Canvas
         // Remount on quality change so shadow maps and the render pipeline are rebuilt cleanly.
         key={`${quality}-${canvasGeneration}`}
-        fallback={<SceneFallback onRetry={retryScene} />}
+        fallback={<SceneFallback onRetry={retryScene} renderFallback={false} />}
         frameloop={racing ? "never" : "always"}
         shadows={quality === "low" ? false : "percentage"}
         dpr={dpr}
