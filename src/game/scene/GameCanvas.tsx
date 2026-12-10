@@ -177,9 +177,12 @@ export function GameCanvas({
   const q = QUALITY[quality];
   // Adaptive resolution: start at the tier's cap and step down while the frame rate stays low.
   const lowerQuality = () => {
-    const current = useGame.getState().settings.quality;
-    const next = current === "ultra" ? "high" : current === "high" ? "medium" : current === "medium" ? "low" : "low";
-    if (next !== current) useGame.getState().setSettings({ quality: next });
+    const settings = useGame.getState().settings;
+    if (settings.qualityAuto) {
+      const current = settings.quality;
+      const next = current === "ultra" ? "high" : current === "high" ? "medium" : current === "medium" ? "low" : "low";
+      if (next !== current) useGame.getState().setSettings({ quality: next });
+    }
     setDpr((value) => Math.max(1, Math.round((value - 0.25) * 100) / 100));
   };
   const [dpr, setDpr] = useState(() => Math.min(q.maxDpr, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1));
