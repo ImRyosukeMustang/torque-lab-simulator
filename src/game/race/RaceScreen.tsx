@@ -78,6 +78,9 @@ const DOWN_KEYS = new Set(["ShiftLeft", "ShiftRight", "ArrowLeft"]);
 const OFF: TreeState = { prestage: false, stage: false, ambers: 0, green: false, red: false };
 const fmtS = (v: number | null) => (v === null ? "—" : `${v.toFixed(3)} s`);
 
+// A midgame break is considered only after three wins, never on race entry or retry.
+let winsSinceMidgameBreak = 0;
+
 const NEXT_UPGRADES: { id: string; line: string }[] = [
   { id: "turbo-t25", line: "Biggest jump you can buy right now." },
   { id: "intake-cai", line: "Easier breathing. A little more speed." },
@@ -129,6 +132,16 @@ export function RaceScreen({ cfg }: { cfg: RaceConfig }) {
   const [finishing, setFinishing] = useState(false);
   const liveGame = useGame((s) => s.game);
   const buy = useGame((s) => s.buy);
+
+  useEffect(() => {
+    if (!result?.won) return;
+    winsSinceMidgameBreak += 1;
+    if (winsSinceMidgameBreak < 3) return;
+    winsSinceMidgameBreak = 0;
+    void getGamePlatform().showMidgame().catch((error: unknown) => {
+      console.warn("Midgame ad was unavailable:", error);
+    });
+  }, [result]);
 
   useEffect(() => {
     if (!raceStarted) return;
