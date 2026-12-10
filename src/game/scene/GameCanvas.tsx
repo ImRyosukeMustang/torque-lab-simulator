@@ -192,6 +192,11 @@ export function GameCanvas({
           setSceneFailure(true);
           onSceneError?.(error);
         }}
+        fallback={<SceneFallback onRetry={retryScene} renderFallback={false} />}
+      >
+      <Canvas
+        // Remount on quality change so shadow maps and the render pipeline are rebuilt cleanly.
+        key={`${quality}-${canvasGeneration}`}
         fallback={
           <SceneFallback
             onRetry={retryScene}
@@ -203,11 +208,6 @@ export function GameCanvas({
             }}
           />
         }
-      >
-      <Canvas
-        // Remount on quality change so shadow maps and the render pipeline are rebuilt cleanly.
-        key={`${quality}-${canvasGeneration}`}
-        fallback={<SceneFallback onRetry={retryScene} renderFallback={false} />}
         frameloop={racing ? "never" : "always"}
         shadows={quality === "low" ? false : "percentage"}
         dpr={dpr}
