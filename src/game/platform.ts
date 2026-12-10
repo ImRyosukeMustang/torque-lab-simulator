@@ -8,6 +8,7 @@ import {
   loadingStop,
   portalStorage,
   showRewardedAd,
+  showMidgameAd,
 } from "./crazygames";
 
 export type PlatformId = "browser" | "crazygames" | "poki" | "playgama";
@@ -24,6 +25,7 @@ export interface GamePlatform {
   happytime: () => void;
   canShowRewarded: () => boolean;
   showRewarded: () => Promise<boolean>;
+  showMidgame: () => Promise<boolean>;
   load: (key: string) => Promise<string | null>;
   save: (key: string, value: string) => Promise<void>;
   subscribe: (listener: Listener) => () => void;
@@ -88,6 +90,10 @@ declare global {
   }
 }
 
+const MIDGAME_COOLDOWN_MS = 3 * 60 * 1000;
+let lastMidgameAt = -Infinity;
+let midgameActive = false;
+
 const memoryStorage = new Map<string, string>();
 let warnedStorageUnavailable = false;
 
@@ -123,6 +129,7 @@ interface PlatformAdapter {
   happytime: () => void;
   canShowRewarded: () => boolean;
   rewarded: () => Promise<boolean>;
+  midgame: () => Promise<boolean>;
   load: (key: string) => Promise<string | null>;
   save: (key: string, value: string) => Promise<void>;
 }
@@ -179,6 +186,17 @@ function createPlatform(id: PlatformId, adapter: PlatformAdapter): GamePlatform 
     gameplayStop: stop,
     happytime: adapter.happytime,
     canShowRewarded: () => initializationSucceeded && !rewardedActive && adapter.canShowRewarded(),
+    showMidgame: async () => {
+      if (!initializationSucceeded || rewardedActive || midgameActive || Date.now() - lastMidgameAt < MIDGAME_COOLDOWN_MS) return false;
+      midgameActive = true;
+      try {
+        const shown = await adapter.midgame();
+        if (shown) lastMidgameAt = Date.now();
+        return shown;
+      } finally {
+        midgameActive = false;
+      }
+    },
     showRewarded: async () => {
       if (!initializationSucceeded || rewardedActive || !adapter.canShowRewarded()) return false;
       const resumeGameplay = gameplayActive;
@@ -218,6 +236,7 @@ export function createBrowserPlatform(): GamePlatform {
     happytime: () => undefined,
     canShowRewarded: () => false,
     rewarded: async () => false,
+    midgame: async () => false,
     load: async (key) => localLoad(key),
     save: async () => undefined,
   });
@@ -233,6 +252,7 @@ const crazyGamesAdapter: PlatformAdapter = {
   happytime: crazyGamesHappytime,
   canShowRewarded: adsAvailable,
   rewarded: async () => (await showRewardedAd()) === "ok",
+  midgame: async () => (await showMidgameAd()) === "ok",
   load: async (key) => {
     try {
       return portalStorage()?.getItem(key) ?? localLoad(key);
@@ -258,6 +278,7 @@ export function createPokiPlatform(source: PokiSdk | (() => PokiSdk)): GamePlatf
     happytime: () => undefined,
     canShowRewarded: () => true,
     rewarded: () => sdk().rewardedBreak(),
+    midgame: async () => false,
     load: async (key) => localLoad(key),
     save: async () => undefined,
   });
@@ -290,6 +311,7 @@ export function createPlaygamaPlatform(
         return false;
       }
     },
+    midgame: async () => false,
     rewarded: () =>
       new Promise<boolean>((resolve, reject) => {
         const sdk = bridge();
