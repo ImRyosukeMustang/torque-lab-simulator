@@ -2,7 +2,7 @@ import { CameraControls, ContactShadows, Environment, Lightformer, PerformanceMo
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { useEffect, useRef, useState } from "react";
+import { Component, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import * as THREE from "three";
 import { useGame } from "../store";
 import { Coupe } from "./Coupe";
@@ -10,6 +10,42 @@ import { EngineBay } from "./EngineBay";
 import { SLOT_FOCUS, VIEWS } from "./layout";
 import { Workshop } from "./Workshop";
 import { PartSwap } from "./PartSwap";
+
+class SceneErrorBoundary extends Component<
+  { children: ReactNode; onFailure: (error: Error) => void; fallback: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error, _info: ErrorInfo) {
+    this.props.onFailure(error);
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function SceneFallback({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="absolute inset-0 z-30 flex items-center justify-center bg-viewport p-6 text-center">
+      <div className="max-w-sm space-y-3 rounded-xl border border-border bg-card p-6 shadow-xl">
+        <h2 className="font-display text-2xl font-bold">3D workshop unavailable</h2>
+        <p className="text-sm text-muted-foreground">
+          Your browser or device could not keep the 3D view running. The rest of the game is still available.
+          Try the low graphics setting, then reload the workshop.
+        </p>
+        <button className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" onClick={onRetry}>
+          Retry 3D view
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function CameraRig() {
   const ref = useRef<CameraControls>(null);
@@ -90,26 +126,70 @@ export const QUALITY = {
   },
 };
 
-export function GameCanvas({ onSceneReady }: { onSceneReady?: () => void } = {}) {
+export function GameCanvas({
+  onSceneReady,
+  onSceneError,
+}: { onSceneReady?: () => void; onSceneError?: (error: Error | null) => void } = {}) {
   const wrap = useRef<HTMLDivElement>(null);
+  const rendererCanvas = useRef<HTMLCanvasElement | null>(null);
+  const [sceneFailure, setSceneFailure] = useState(false);
+  const [canvasGeneration, setCanvasGeneration] = useState(0);
+  const retryScene = () => {
+    setSceneFailure(false);
+    setCanvasGeneration((generation) => generation + 1);
+    onSceneError?.(null);
+  };
+  const handleContextLost = (event: Event) => {
+    event.preventDefault();
+    const error = new Error("WebGL context was lost");
+    setSceneFailure(true);
+    onSceneError?.(error);
+  };
+  const handleContextRestored = () => retryScene();
+  useEffect(() => {
+    const canvas = rendererCanvas.current;
+    if (!canvas) return;
+    canvas.addEventListener("webglcontextlost", handleContextLost);
+    canvas.addEventListener("webglcontextrestored", handleContextRestored);
+    return () => {
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+      canvas.removeEventListener("webglcontextrestored", handleContextRestored);
+    };
+  });
   const quality = useGame((s) => s.settings.quality);
   // The drag strip covers the scene: stop rendering it to give the race every frame.
   const racing = useGame((s) => s.race !== null);
   const q = QUALITY[quality];
   // Adaptive resolution: start at the tier's cap and step down while the frame rate stays low.
+  const lowerQuality = () => {
+    const current = useGame.getState().settings.quality;
+    const next = current === "ultra" ? "high" : current === "high" ? "medium" : current === "medium" ? "low" : "low";
+    if (next !== current) useGame.getState().setSettings({ quality: next });
+    setDpr((value) => Math.max(1, Math.round((value - 0.25) * 100) / 100));
+  };
   const [dpr, setDpr] = useState(() => Math.min(q.maxDpr, typeof window === "undefined" ? 1 : window.devicePixelRatio || 1));
   useEffect(() => setDpr(Math.min(q.maxDpr, window.devicePixelRatio || 1)), [q.maxDpr]);
   return (
     <div ref={wrap} className="absolute inset-0">
+      <SceneErrorBoundary
+        key={canvasGeneration}
+        onFailure={(error) => {
+          setSceneFailure(true);
+          onSceneError?.(error);
+        }}
+        fallback={<SceneFallback onRetry={retryScene} />}
+      >
       <Canvas
         // Remount on quality change so shadow maps and the render pipeline are rebuilt cleanly.
-        key={quality}
+        key={`${quality}-${canvasGeneration}`}
+        fallback={<SceneFallback onRetry={retryScene} />}
         frameloop={racing ? "never" : "always"}
         shadows={quality === "low" ? false : "percentage"}
         dpr={dpr}
         camera={{ position: VIEWS.exterior.camera, fov: 38, near: 0.05, far: 80 }}
         gl={{ antialias: !q.post }}
         onCreated={({ gl }) => {
+          rendererCanvas.current = gl.domElement;
           // With post-processing, tone mapping runs last in the effect chain (after bloom) instead.
           gl.toneMapping = q.post ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.05;
@@ -117,7 +197,7 @@ export function GameCanvas({ onSceneReady }: { onSceneReady?: () => void } = {})
         onPointerMissed={() => useGame.getState().setHovered(null)}
       >
         <PerformanceMonitor
-          onDecline={() => setDpr((d) => Math.max(1, Math.round((d - 0.25) * 100) / 100))}
+          onDecline={lowerQuality}
           onIncline={() => setDpr((d) => Math.min(q.maxDpr, window.devicePixelRatio || 1, Math.round((d + 0.25) * 100) / 100))}
           flipflops={4}
         />
@@ -168,10 +248,14 @@ export function GameCanvas({ onSceneReady }: { onSceneReady?: () => void } = {})
         <ReadySignal
           onReady={() => {
             wrap.current?.setAttribute("data-scene-ready", "true");
+            setSceneFailure(false);
+            onSceneError?.(null);
             onSceneReady?.();
           }}
         />
       </Canvas>
+      </SceneErrorBoundary>
+      {sceneFailure && <SceneFallback onRetry={retryScene} />}
     </div>
   );
 }
