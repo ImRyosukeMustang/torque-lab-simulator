@@ -106,10 +106,10 @@ function loadSettings(): Settings {
     );
     if (!raw) return { ...DEFAULT_SETTINGS, quality: fallbackQuality };
     const validQuality = raw.quality === "low" || raw.quality === "medium" || raw.quality === "high" || raw.quality === "ultra";
-    const qualityAuto = typeof raw.qualityAuto === "boolean" ? raw.qualityAuto : true;
     const legacyManualQuality = raw.quality === "low" || raw.quality === "high" || raw.quality === "ultra";
+    const qualityAuto = typeof raw.qualityAuto === "boolean" ? raw.qualityAuto : !legacyManualQuality;
     return {
-      quality: validQuality && !qualityAuto && !legacyManualQuality ? raw.quality : qualityAuto && !legacyManualQuality ? fallbackQuality : validQuality ? raw.quality : fallbackQuality,
+      quality: qualityAuto ? fallbackQuality : validQuality ? raw.quality : fallbackQuality,
       qualityAuto,
       sound: typeof raw.sound === "boolean" ? raw.sound : DEFAULT_SETTINGS.sound,
       volume: typeof raw.volume === "number" && raw.volume >= 0 && raw.volume <= 1 ? raw.volume : DEFAULT_SETTINGS.volume,
