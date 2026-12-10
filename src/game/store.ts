@@ -45,6 +45,8 @@ export interface RaceConfig {
 export type Quality = "ultra" | "high" | "medium" | "low";
 export interface Settings {
   quality: Quality;
+  /** Automatically choose a safe tier for this device and lower it if performance drops. */
+  qualityAuto: boolean;
   sound: boolean;
   volume: number;
   /** Clicks and workshop sound effects. */
@@ -68,7 +70,7 @@ export interface PartSwap {
 const SAVE_KEY = "automech.save.v1";
 const SETTINGS_KEY = "automech.settings.v1";
 // Medium is the normal default; first-run low-memory devices are assigned Low automatically.
-const DEFAULT_SETTINGS: Settings = { quality: "medium", sound: true, volume: 0.7, uiSound: true, units: defaultUnits(), autoShift: false, raceControlsHintDismissed: false };
+const DEFAULT_SETTINGS: Settings = { quality: "medium", qualityAuto: true, sound: true, volume: 0.7, uiSound: true, units: defaultUnits(), autoShift: false, raceControlsHintDismissed: false };
 
 /** US, Liberia and Myanmar browsers default to imperial; everyone else metric. */
 function defaultUnits(): Units {
@@ -103,8 +105,12 @@ function loadSettings(): Settings {
         : undefined,
     );
     if (!raw) return { ...DEFAULT_SETTINGS, quality: fallbackQuality };
+    const validQuality = raw.quality === "low" || raw.quality === "medium" || raw.quality === "high" || raw.quality === "ultra";
+    const qualityAuto = typeof raw.qualityAuto === "boolean" ? raw.qualityAuto : true;
+    const legacyManualQuality = raw.quality === "low" || raw.quality === "high" || raw.quality === "ultra";
     return {
-      quality: raw.quality === "low" || raw.quality === "medium" || raw.quality === "high" || raw.quality === "ultra" ? raw.quality : fallbackQuality,
+      quality: validQuality && !qualityAuto && !legacyManualQuality ? raw.quality : qualityAuto && !legacyManualQuality ? fallbackQuality : validQuality ? raw.quality : fallbackQuality,
+      qualityAuto,
       sound: typeof raw.sound === "boolean" ? raw.sound : DEFAULT_SETTINGS.sound,
       volume: typeof raw.volume === "number" && raw.volume >= 0 && raw.volume <= 1 ? raw.volume : DEFAULT_SETTINGS.volume,
       uiSound: typeof raw.uiSound === "boolean" ? raw.uiSound : DEFAULT_SETTINGS.uiSound,
