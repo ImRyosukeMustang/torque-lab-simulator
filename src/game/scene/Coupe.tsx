@@ -826,9 +826,31 @@ export function Coupe({ children }: { children?: React.ReactNode }) {
           </mesh>
         </group>
       ))}
-      <mesh position={[-2.21, 0.8, 0]}>
-        <boxGeometry args={[0.04, 0.05, 1.55]} />
-        <meshStandardMaterial color="#5a0d0a" emissive="#c21a10" emissiveIntensity={2.2} roughness={0.2} />
+      {/* Separate rear lamp clusters with brake, indicator and reverse-light sections. */}
+      {[-1, 1].map((side) => (
+        <group key={side} position={[-2.235, 0.82, side * 0.56]}>
+          <mesh>
+            <boxGeometry args={[0.055, 0.2, 0.46]} />
+            <meshStandardMaterial color="#321014" metalness={0.35} roughness={0.3} />
+          </mesh>
+          <mesh position={[-0.032, 0.035, 0]}>
+            <boxGeometry args={[0.012, 0.09, 0.39]} />
+            <meshStandardMaterial color="#d51d27" emissive="#ff1828" emissiveIntensity={2.5} roughness={0.18} toneMapped={false} />
+          </mesh>
+          <mesh position={[-0.032, -0.035, 0]}>
+            <boxGeometry args={[0.012, 0.035, 0.32]} />
+            <meshStandardMaterial color="#e58a22" emissive="#ff9d26" emissiveIntensity={1.4} roughness={0.2} toneMapped={false} />
+          </mesh>
+          <mesh position={[-0.032, -0.082, 0]}>
+            <boxGeometry args={[0.012, 0.028, 0.27]} />
+            <meshStandardMaterial color="#e8eef2" emissive="#dceeff" emissiveIntensity={1.1} roughness={0.15} toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+      {/* Slim centre brake light above the boot lid. */}
+      <mesh position={[-2.235, 0.98, 0]}>
+        <boxGeometry args={[0.025, 0.025, 0.42]} />
+        <meshStandardMaterial color="#a70e19" emissive="#ff1828" emissiveIntensity={2.2} roughness={0.2} toneMapped={false} />
       </mesh>
       {wing === "ducktail" && (
         <mesh position={[-2.02, 1.03, 0]} rotation-z={0.18} castShadow>
